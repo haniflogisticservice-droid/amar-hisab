@@ -27,7 +27,7 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 </style></head>
 <body oninput="calc()">
 <div style="text-align:center;padding:12px 0 4px">
-<img src="logo.png" style="width:200px;height:200px;object-fit:contain">
+<img src="IMG-20261222-WA0042.jpg" style="width:200px;height:200px;object-fit:cover;border-radius:50%">
 </div>
 <div class="card">
 <label>কোন মাসের হিসাব দেখবা?<input type="month" id="month" onchange="render()"></label>
@@ -100,4 +100,7 @@ function render(){
  g('sCost').innerText=t.commission+t.expenses+t.vehicleWork+t.khoraki;
  g('sCollection').innerText=t.collection;g('sRent').innerText=t.rent;g('sTrip').innerText=t.trip;
 }
-g('fdate').value=new Date().toISOString
+g('fdate').value=new Date().toISOString().slice(0,10);
+g('month').value=new Date().toISOString().slice(0,7);
+calc();render();
+</script></body></html>
