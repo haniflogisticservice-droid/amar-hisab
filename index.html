@@ -1,106 +1,93 @@
 <!DOCTYPE html>
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HANIF LOGISTIC SERVICE</title>
+<title>আমার হিসাব</title>
 <style>
-body{font-family:sans-serif;background:#fffbe6;margin:0;padding:0 12px 20px}
-.card{background:#fff;padding:16px;border-radius:16px;border-top:6px solid #c62828;box-shadow:0 2px 10px #0002;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-label{color:#064e2b;font-weight:bold}
-input{width:100%;padding:13px;margin-top:6px;background:#fffde7;border:2px solid #f2c94c;border-radius:10px;box-sizing:border-box;font-size:16px}
-#due{background:#ffe3e3;color:#b00020;font-weight:bold}
-#profit{background:#e3ffe9;font-weight:bold}
-button{width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-size:18px;font-weight:bold;color:#fff3a6}
-.save{background:linear-gradient(90deg,#00994d,#c62828)}
-.lock{background:#064e2b}
-.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.box{padding:14px;border-radius:12px;text-align:center;font-weight:bold}
-.box span{display:block;font-size:24px;margin-top:6px}
-.red{background:#ffe3e3;color:#b00020}.green{background:#e3ffe9;color:#064e2b}
-.yellow{background:#fff59d;color:#5d4037}.blue{background:#e3f2fd;color:#0d47a1}
-.wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
-th{background:#064e2b;color:#fff3a6;padding:10px}
-td{padding:10px;border:1px solid #eee;text-align:center}
-.total{background:#fff59d;font-weight:bold;color:#b00020}
-.small{width:auto;padding:7px 10px;margin:2px;font-size:13px}
-</style></head>
-<body oninput="calc()">
-<div style="text-align:center;padding:12px 0 4px">
-<img src="IMG-20261222-WA0042.jpg" style="width:200px;height:200px;object-fit:cover;border-radius:50%">
+body{font-family:sans-serif;background:#f2f5f7;margin:0;padding:14px}
+.box{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px #0002}
+h2{text-align:center;margin:4px}
+input,button{width:100%;padding:13px;margin:6px 0;border:1px solid #ccc;border-radius:10px;font-size:16px;box-sizing:border-box}
+button{background:#00994d;color:#fff;border:0;font-weight:bold}
+.blue{background:#1565c0}
+.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}
+.item{border-bottom:2px solid #eee;padding:12px 0;line-height:1.7}
+.del{width:auto;padding:6px 12px;background:#c62828}
+</style></head><body>
+
+<div style="background:linear-gradient(90deg,#005c3f 0%,#00a651 28%,#d9f2e3 46%,#ffffff 50%,#ffe1e1 54%,#f42a41 72%,#a81c1c 100%);border-radius:18px;padding:16px;margin-bottom:16px;box-shadow:0 4px 14px #0003">
+<img src="IMG-20261222-WA0042.jpg" style="width:175px;height:175px;object-fit:cover;border-radius:50%;display:block;margin:auto;border:4px solid #fff;box-shadow:0 4px 14px #0005">
 </div>
-<div class="card">
-<label>কোন মাসের হিসাব দেখবা?<input type="month" id="month" onchange="render()"></label>
-<div class="sum">
-<div class="box red">মোট বকেয়া<span id="sDue">0</span></div>
-<div class="box green">মোট Profit<span id="sProfit">****</span></div>
-<div class="box yellow">মোট খরচ<span id="sCost">0</span></div>
-<div class="box blue">মোট Collection<span id="sCollection">0</span></div>
-<div class="box yellow">মোট Rent<span id="sRent">0</span></div>
-<div class="box blue">মোট ট্রিপ<span id="sTrip">0</span></div>
+
+<div class="box"><h2>আমার হিসাব</h2>
+<label>মাস বাছো</label><input type="month" id="month" onchange="show()">
+<div class="row"><span>মোট বকেয়া</span><b id="tDue">0</b></div>
+<div class="row"><span>মোট Profit</span><b id="tProfit">****</b></div>
+<div class="row"><span>মোট ট্রিপ</span><b id="tTrip">0</b></div>
+<button class="blue" onclick="seeProfit()">🔒 Profit দেখতে পাসওয়ার্ড দাও</button>
 </div>
-<button class="lock" onclick="showProfit()">🔓 Profit দেখো</button>
+
+<div class="box">
+<input type="date" id="date">
+<input id="truck" placeholder="ট্রাক নং">
+<input type="number" id="rent" placeholder="ভাড়া (Rent)">
+<input type="number" id="commission" placeholder="কমিশন">
+<input type="number" id="depo" placeholder="Advance (Depo)">
+<input type="number" id="office" placeholder="Advance (Office)">
+<input type="number" id="demurage" placeholder="ডেমারেজ">
+<input type="number" id="collection" placeholder="কালেকশন">
+<input id="load" placeholder="লোড পয়েন্ট">
+<input id="unload" placeholder="আনলোড পয়েন্ট">
+<input id="transport" placeholder="ট্রান্সপোর্টের নাম">
+<input type="number" id="expenses" placeholder="খরচ">
+<input type="number" id="work" placeholder="গাড়ির কাজ">
+<input type="number" id="khoraki" placeholder="খোরাকি">
+<button onclick="save()">সেভ করো</button>
 </div>
-<div class="card"><div class="grid">
-<label>Date<input type="date" id="fdate"></label>
-<label>Truck No.<input id="truck" list="truckList" autocomplete="off" placeholder="2টা সংখ্যা লেখো"></label>
-<datalist id="truckList"></datalist>
-<label>Rent<input type="number" id="rent" value="0"></label>
-<label>Commission<input type="number" id="commission" value="0"></label>
-<label>Advance Depo.<input type="number" id="advDepo" value="0"></label>
-<label>Advance Office<input type="number" id="advOffice" value="0"></label>
-<label>Demurage<input type="number" id="demurage" value="0"></label>
-<label>Collection<input type="number" id="collection" value="0"></label>
-<label>Load/Unload Point<input id="point" list="pointList" autocomplete="off"></label>
-<datalist id="pointList"></datalist>
-<label>Transport Name<input id="transport" list="transportList" autocomplete="off"></label>
-<datalist id="transportList"></datalist>
-<label>Expenses<input type="number" id="expenses" value="0"></label>
-<label>Vehicle Work<input type="number" id="vehicleWork" value="0"></label>
-<label>Khoraki<input type="number" id="khoraki" value="0"></label><div></div>
-<label>Due<input id="due" value="0" readonly></label>
-<label>Profit<input id="profit" value="****" readonly></label>
-</div>
-<button class="save" onclick="saveEntry()">সেভ করো</button>
-</div>
-<div class="wrap"><table>
-<thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Advance Depo.</th><th>Advance Office</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Profit</th><th></th></tr></thead>
-<tbody id="tbody"></tbody></table></div>
+
+<div class="box" id="list"></div>
+
 <script>
-var unlocked=false,entries=[];
-try{entries=JSON.parse(localStorage.getItem('hanif4')||'[]')}catch(e){}
-function g(id){return document.getElementById(id)}
-function n(id){return Number(g(id).value)||0}
-function calc(){
- var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('collection');
- var profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
- g('due').value=due;g('profit').value=unlocked?profit:'****';
- return{due:due,profit:profit};
+let data=JSON.parse(localStorage.getItem('amarHisab')||'[]'),showP=false;
+const $=id=>document.getElementById(id),n=id=>+$(''+id).value||0;
+$('date').value=new Date().toISOString().slice(0,10);
+$('month').value=new Date().toISOString().slice(0,7);
+function calc(d){
+ d.profit=d.commission+d.demurage-d.expenses-d.work-d.khoraki;
+ d.due=d.rent-d.depo-d.office-d.collection;
+ return d;
 }
-function showProfit(){if(prompt('Password dao')=='1234'){unlocked=true;calc();render()}else alert('Password bhul')}
-function saveEntry(){var c=calc();
- entries.unshift({fdate:g('fdate').value,truck:g('truck').value,rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),advOffice:n('advOffice'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit});
- localStorage.setItem('hanif4',JSON.stringify(entries));render();alert('সেভ হইছে');}
-function collect(i){var amt=Number(prompt('কত টাকা পাইছো?'))||0;if(amt<=0)return;
- entries[i].collection=(Number(entries[i].collection)||0)+amt;
- entries[i].due=(Number(entries[i].due)||0)-amt;
- localStorage.setItem('hanif4',JSON.stringify(entries));render();}
-function del(i){entries.splice(i,1);localStorage.setItem('hanif4',JSON.stringify(entries));render()}
-function fillList(id,key){var seen={},h='';for(var i=0;i<entries.length;i++){var v=entries[i][key];if(v&&!seen[v]){seen[v]=1;h+='<option value="'+v+'">'}}g(id).innerHTML=h}
-function render(){
- fillList('truckList','truck');fillList('pointList','point');fillList('transportList','transport');
- var m=g('month').value,h='',t={rent:0,commission:0,advDepo:0,advOffice:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,profit:0,trip:0};
- for(var i=0;i<entries.length;i++){var e=entries[i];
-  if(m&&String(e.fdate).slice(0,7)!=m)continue;t.trip++;
-  for(var k in t)if(k!='trip')t[k]+=Number(e[k])||0;
-  h+='<tr><td>'+e.fdate+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+e.advDepo+'</td><td>'+e.advOffice+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td><td>'+(unlocked?e.profit:'****')+'</td><td><button class="small" onclick="collect('+i+')" style="background:#00994d">টাকা পাইছি</button><button class="small" onclick="del('+i+')" style="background:red">X</button></td></tr>';}
- h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.advOffice+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td><td>'+(unlocked?t.profit:'****')+'</td><td></td></tr>';
- g('tbody').innerHTML=h;g('sDue').innerText=t.due;
- g('sProfit').innerText=unlocked?t.profit:'****';
- g('sCost').innerText=t.commission+t.expenses+t.vehicleWork+t.khoraki;
- g('sCollection').innerText=t.collection;g('sRent').innerText=t.rent;g('sTrip').innerText=t.trip;
+function show(){
+ let m=$('month').value,due=0,profit=0,trip=0;
+ $('list').innerHTML='<h2>হিসাবের তালিকা</h2>';
+ data.forEach((d,i)=>{
+  if(m&&!d.date.startsWith(m))return;
+  due+=d.due;profit+=d.profit;trip++;
+  $('list').innerHTML+=`<div class="item"><b>${d.date} | ${d.truck}</b><br>
+  ভাড়া: ${d.rent} | কমিশন: ${d.commission}<br>
+  Advance Depo: ${d.depo} | Office: ${d.office}<br>
+  ডেমারেজ: ${d.demurage} | কালেকশন: ${d.collection}<br>
+  ${d.load} → ${d.unload}<br>ট্রান্সপোর্ট: ${d.transport}<br>
+  খরচ: ${d.expenses} | গাড়ির কাজ: ${d.work} | খোরাকি: ${d.khoraki}<br>
+  <b>বকেয়া: ${d.due}</b> | <b>Profit: ${showP?d.profit:'****'}</b><br>
+  <button class="del" onclick="del(${i})">মুছো</button></div>`;
+ });
+ $('tDue').textContent=due;$('tTrip').textContent=trip;
+ $('tProfit').textContent=showP?profit:'****';
+ localStorage.setItem('amarHisab',JSON.stringify(data));
 }
-g('fdate').value=new Date().toISOString().slice(0,10);
-g('month').value=new Date().toISOString().slice(0,7);
-calc();render();
+function save(){
+ if(!$('truck').value)return alert('ট্রাক নং লিখো');
+ data.unshift(calc({date:$('date').value,truck:$('truck').value,
+ rent:n('rent'),commission:n('commission'),depo:n('depo'),office:n('office'),
+ demurage:n('demurage'),collection:n('collection'),load:$('load').value,
+ unload:$('unload').value,transport:$('transport').value,
+ expenses:n('expenses'),work:n('work'),khoraki:n('khoraki')}));
+ show();alert('সেভ হইছে');
+}
+function del(i){if(confirm('মুছবা?')){data.splice(i,1);show()}}
+function seeProfit(){
+ if(prompt('পাসওয়ার্ড দাও')=='1234'){showP=true;show()}
+ else alert('পাসওয়ার্ড ভুল');
+}
+show();
 </script></body></html>
