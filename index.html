@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HANIF LOGISTIC SERVICE</title>
+<style>
+body{font-family:Arial;margin:0;background:#f1f5f9;color:#111}
+header{background:#0f3d5c;color:#fff;text-align:center;padding:18px}
+h1{margin:0;font-size:24px}header p{margin:5px 0 0}
+.box{background:#fff;margin:12px;padding:14px;border-radius:12px;box-shadow:0 2px 8px #0002}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{font-size:13px;font-weight:bold}input,select{width:100%;padding:10px;margin-top:4px;border:1px solid #bbb;border-radius:8px;box-sizing:border-box}
+button{padding:11px 16px;border:0;border-radius:8px;background:#0f766e;color:#fff;font-weight:bold;cursor:pointer}
+.blue{background:#2563eb}.red{background:#dc2626}.gray{background:#475569}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.card{background:#e0f2fe;padding:12px;border-radius:10px}.card b{font-size:20px;display:block}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:7px;white-space:nowrap}th{background:#0f3d5c;color:#fff}
+.wrap{overflow:auto}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style></head><body>
+<header><h1>HANIF LOGISTIC SERVICE</h1><p>Transport Management System</p></header>
+
+<div class="box"><h3>Summary</h3><div class="sum" id="sum"></div>
+<div class="row"><button class="gray" onclick="showProfit()">👁 Profit দেখুন</button></div>
+<p id="profit" style="font-weight:bold"></p></div>
+
+<div class="box"><h3 id="title">New Entry</h3><div class="grid" id="form"></div>
+<div class="row"><button onclick="save()">Save Entry</button>
+<button class="gray" onclick="clearForm()">Clear</button></div></div>
+
+<div class="box"><input id="search" placeholder="Search Company / Vehicle / Driver / Route" oninput="render()">
+<div class="wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
+
+<script>
+const F=[["date","Date","date"],["company","Company"],["route","Route"],["vehicle","Vehicle No"],
+["driver","Driver Name"],["mobile","Driver Mobile"],["rent","Rent","number"],
+["advDepo","Advance (Depo)","number"],["advOffice","Advance (Office)","number"],
+["demurage","Demurage","number"],["loading","Loading Charge","number"],
+["vehicleRent","Vehicle Rent","number"],["advDriver","Advance (Driver)","number"],
+["collection","Collection","number"],["expenses","Expenses","number"],["status","Status"]];
+let data=JSON.parse(localStorage.hanif||"[]"),edit=-1;
+form.innerHTML=F.map(x=>`<div><label>${x[1]}</label>${x[0]=="status"?
+`<select id="${x[0]}"><option>Pending</option><option>Complete</option></select>`:
+`<input id="${x[0]}" type="${x[2]||'text'}" value="${x[0]=='date'?new Date().toISOString().slice(0,10):''}">`}</div>`).join("");
+const n=v=>+v||0;
+const due=x=>n(x.rent)+n(x.demurage)+n(x.loading)-n(x.advDepo)-n(x.advOffice)-n(x.collection);
+const bal=x=>n(x.vehicleRent)-n(x.advDriver);
+const profit=x=>n(x.rent)+n(x.demurage)+n(x.loading)-n(x.vehicleRent)-n(x.expenses);
+function save(){let x={};F.forEach(f=>x[f[0]]=document.getElementById(f[0]).value);
+edit<0?data.unshift(x):data[edit]=x;localStorage.hanif=JSON.stringify(data);clearForm();render();alert("Saved!")}
+function clearForm(){edit=-1;title.textContent="New Entry";F.forEach(f=>document.getElementById(f[0]).value=f[0]=="date"?new Date().toISOString().slice(0,10):"")}
+function editRow(i){edit=i;title.textContent="Edit Entry";F.forEach(f=>document.getElementById(f[0]).value=data[i][f[0]]||"");scrollTo(0,300)}
+function del(i){if(confirm("Delete করবেন?")){data.splice(i,1);localStorage.hanif=JSON.stringify(data);render()}}
+function showProfit(){if(prompt("Password দিন")=="1234")
+document.getElementById("profit").textContent="Total Profit: ৳ "+data.reduce((s,x)=>s+profit(x),0);
+else alert("Wrong Password")}
+function render(){let q=search.value.toLowerCase(),rows=data.map((x,i)=>[x,i]).filter(([x])=>JSON.stringify(x).toLowerCase().includes(q));
+let T=k=>data.reduce((s,x)=>s+n(x[k]),0);
+sum.innerHTML=[["Total Entries",data.length],["Total Rent","৳ "+T("rent")],
+["Total Due","৳ "+data.reduce((s,x)=>s+due(x),0)],["Collection","৳ "+T("collection")],
+["Vehicle Rent","৳ "+T("vehicleRent")],["Driver Balance","৳ "+data.reduce((s,x)=>s+bal(x),0)]]
+.map(x=>`<div class="card">${x[0]}<b>${x[1]}</b></div>`).join("");
+head.innerHTML="<tr>"+F.map(f=>`<th>${f[1]}</th>`
