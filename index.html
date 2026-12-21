@@ -55,15 +55,18 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 <div class="card">
 <div class="grid">
 <label>Date<input type="date" id="fdate"></label>
-<label>Truck No.<input id="truck"></label>
+<label>Truck No.<input id="truck" list="truckList" autocomplete="off" placeholder="2টা সংখ্যা লেখো"></label>
+<datalist id="truckList"></datalist>
 <label>Rent<input type="number" id="rent" value="0"></label>
 <label>Commission<input type="number" id="commission" value="0"></label>
 <label>Advance Depo.<input type="number" id="advDepo" value="0"></label>
 <label>Advance Office<input type="number" id="advOffice" value="0"></label>
 <label>Demurage<input type="number" id="demurage" value="0"></label>
 <label>Collection<input type="number" id="collection" value="0"></label>
-<label>Load/Unload Point<input id="point"></label>
-<label>Transport Name<input id="transport"></label>
+<label>Load/Unload Point<input id="point" list="pointList" autocomplete="off"></label>
+<datalist id="pointList"></datalist>
+<label>Transport Name<input id="transport" list="transportList" autocomplete="off"></label>
+<datalist id="transportList"></datalist>
 <label>Expenses<input type="number" id="expenses" value="0"></label>
 <label>Vehicle Work<input type="number" id="vehicleWork" value="0"></label>
 <label>Khoraki<input type="number" id="khoraki" value="0"></label>
@@ -110,7 +113,18 @@ function collect(i){
  render();alert('বকেয়া থাইকা বাদ গেছে');
 }
 function del(i){entries.splice(i,1);localStorage.setItem('hanif4',JSON.stringify(entries));render()}
+function fillList(id,key){
+ var seen={},h='';
+ for(var i=0;i<entries.length;i++){
+  var v=entries[i][key];
+  if(v && !seen[v]){seen[v]=1;h+='<option value="'+v+'">'}
+ }
+ g(id).innerHTML=h;
+}
 function render(){
+ fillList('truckList','truck');
+ fillList('pointList','point');
+ fillList('transportList','transport');
  var m=g('month').value;
  var h='',t={rent:0,commission:0,advDepo:0,advOffice:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,profit:0,trip:0};
  for(var i=0;i<entries.length;i++){
