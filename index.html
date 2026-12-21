@@ -3,6 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HANIF LOGISTIC SERVICE</title>
+<style>
+body{font-family:sans-serif;background:#fffbe6;margin:0;padding:0 12px 20px}
+header{background:linear-gradient(90deg,#00994d,#064e2b,#c62828);color:#fff3a6;text-align:center;padding:20px 10px;margin:0 -12px 16px;border-bottom:6px solid #f2c94c}
+header h1{margin:6px 0;font-size:30px}
+header p{color:#fff;letter-spacing:3px;font-weight:bold}
+.truck{font-size:42px}
+.card{background:#fff;padding:16px;border-radius:16px;border-top:6px solid #c62828;box-shadow:0 2px 10px #0002}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{color:#064e2b;font-weight:bold}
+input{width:100%;padding:13px;margin-top:6px;background:#fffde7;border:2px solid #f2c94c;border-radius:10px;box-sizing:border-box;font-size:16px}
+#due{background:#ffe3e3;color:#b00020;font-weight:bold}
+#profit{background:#e3ffe9;font-weight:bold}
+button{width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-size:18px;font-weight:bold;color:#fff3a6}
+.save{background:linear-gradient(90deg,#00994d,#c62828)}
+.lock{background:#064e2b}
+.wrap{overflow-x:auto;margin-top:18px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
+th{background:#064e2b;color:#fff3a6;padding:10px}
+td{padding:10px;border:1px solid #eee;text-align:center}
+.total{background:#fff59d;font-weight:bold;color:#b00020}
+</style>
+</head>
+<body>
+<header>
+<div class="truck">🚛</div>
+<h1>HANIF LOGISTIC SERVICE</h1>
+<p>TRUCK • TRANSPORT • SERVICE</p>
+</header>
+
+<div class="card">
+<div class="grid">
+<label>Date<input type="date" id="date"></label>
+<label>Truck No.<input id="truck"></label>
+<label>Rent<input type="number" id="rent" value="0"></label>
+<label>Commission<input type="number" id="commission" value="0"></label>
+<label>Advance Depo.<input type="number" id="advDepo" value="0"></label>
+<label>Advance Office<input type="number" id="advOffice" value="0"></label>
+<label>Demurage<input type="number" id="demurage" value="0"></label>
+<label>Collection<input type="number" id="collection" value="0"></label>
+<label>Load/Unload Point<input id="point"></label>
+<label>Transport Name<input id="transport"></label>
+<label>Expenses<input type="number" id="expenses" value="0"></label>
+<label>Vehicle Work<input type="number" id="vehicleWork" value="0"></label>
+<label>Khoraki<input type="number" id="khoraki" value="0"></label>
+<div></div>
+<label>Due<input id="due" value="0" readonly></label>
+<label>Profit<input id="profit" value="****" readonly></label>
+</div>
+<button class="save" onclick="saveEntry()">সেভ করো</button>
+<button class="lock" onclick="showProfit()">🔓 Profit দেখো</button>
+</div>
+
+<div class="wrap"><table>
+<thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Advance Depo.</th><th>Advance Office</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Profit</th><th></th></tr></thead>
+<tbody id="list"></tbody>
+</table></div>
+
+<script>
+let entries=JSON.parse(localStorage.getItem('hanif3')||'[]');
+let unlocked=false;
+const ids=['date','truck','rent','commission','advDepo','advOffice','demurage','collection','point','transport','expenses','vehicleWork','khoraki'];
+function n(id){return Number(document.getElementById(id).value)||0}
+function calc(){
+ let due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('advOffice')-n('collection');
+ let profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
+ document.getElementById('due').value=due;
+ document.getElementById('profit').value=unlocked?profit:'****';
+ return{due,profit};
+}
+document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
+date.value=new Date().toISOString().slice(0,10);
+function showProfit(){
+ let p=prompt('Password dao');
+ if(p=='1234'){unlocked=true;calc();show()}else alert('Password bhul');
+}
+function saveEntry(){
+ let c=calc(),e={due:c.due,profit:c.profit};
+ ids.forEach(id=>e[id]=document.getElementById(id).value);
+ entries.unshift(e);localStorage.setItem('hanif3',JSON.stringify(entries));show();alert('সেভ হইছে');
+}
+function del(i){entries.splice(i,1);localStorage.setItem('hanif3',JSON.stringify(entries));show()}
+function show(){
+ let t={rent:0,commission:0,advDepo:0,advOffice:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,profit:0},h='';
+ entries.forEach((e,i)=>{
+  Object.keys(t).forEach(k=>t[k]+=Number(e[k])||0);
+  h+='<tr><td>'+e.date+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+e.advDepo+'</td><td>'+e.advOffice+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td>'+(unlocked?e.profit:'****')+'</td><td><button onclick="del('+i+')" style="background:red;padding:6px;margin:0;width:auto">X</button></td></tr>';
+ });
+ h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.advOffice+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+(unlocked?t.profit:'****')+'</td><td></td></tr>';
+ list.innerHTML=h;
+}
+calc();show();
+</script>
+</body>
+</html> html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amar Hisab</title>
 <style>
 body{font-family:sans-serif;background:#f5f7fa;margin:0;padding:16px}
