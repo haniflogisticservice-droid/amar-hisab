@@ -31,33 +31,32 @@ td{padding:6px 8px;text-align:center;border-bottom:1px solid #eee;font-size:15px
 <button class="save" onclick="save()">সেভ করো</button></div>
 <div class="tableWrap"><table><thead><tr id="head"></tr></thead><tbody id="list"></tbody></table></div>
 <script>
-const $=i=>document.getElementById(i),n=i=>+$(i).value||0,num=v=>+v||0;
+const $=i=>document.getElementById(i),n=i=>+$(i).value||0,num=v=>+String(v).replace(/[^0-9.-]/g,'')||0;
 let F=[['date','Date','date'],['truck','Truck No.','text'],['rent','Rent'],['commission','Commission'],['depo','Advance Depo.'],['office','Advance Office'],['demurage','Demurage'],['collection','Collection'],['loadUnload','Load/Unload Point','text'],['transport','Transport Name','text'],['expenses','Expenses'],['work','Vehicle Work'],['khoraki','Khoraki']];
 $('form').innerHTML=F.map(f=>`<div><label>${f[1]}</label><input id="${f[0]}" type="${f[2]||'number'}" ${f[2]?'':'value="0"'} oninput="preview()"></div>`).join('')+
 `<div></div><div><label>Due</label><input id="dueBox" class="dueBox" readonly></div><div><label>Profit</label><input id="profitBox" class="profitBox" readonly></div>`;
 $('head').innerHTML=F.map(f=>`<th>${f[1]}</th>`).join('')+'<th>Due</th><th>Profit</th><th></th>';
-let data=[],showP=false;
-function fix(d){let l=d.loadUnload||d.loadPoint||(d.load?d.load+(d.unload?' → '+d.unload:''):'');
-let dt=String(d.date||'');let p=dt.split(/[\/-]/);
-if(p.length==3&&p[0].length<4)dt=p[2]+'-'+p[1].padStart(2,'0')+'-'+p[0].padStart(2,'0');
-return{date:dt,truck:d.truck||d.truckNo||'',rent:num(d.rent),commission:num(d.commission),depo:num(d.depo||d.advanceDepo),office:num(d.office||d.advanceOffice),demurage:num(d.demurage),collection:num(d.collection),loadUnload:l,transport:d.transport||'',expenses:num(d.expenses),work:num(d.work||d.vehicleWork),khoraki:num(d.khoraki),due:num(d.due),profit:num(d.profit),_old:d.due!==undefined}}
+let data=[],showP=false,best=-1;
+function pick(d,words){for(let k in d){let key=k.toLowerCase().replace(/[^a-z]/g,'');
+if(words.some(w=>key.includes(w)))return d[k]}return ''}
+function findDate(d){for(let k in d){let v=String(d[k]);let m=v.match(/\d{4}-\d{2}-\d{2}/);if(m)return m[0];
+m=v.match(/(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}return ''}
+function fix(d){return{date:findDate(d),truck:pick(d,['truck']),
+rent:num(pick(d,['rent','vara'])),commission:num(pick(d,['comm'])),
+depo:num(pick(d,['depo'])),office:num(pick(d,['office'])),
+demurage:num(pick(d,['demur'])),collection:num(pick(d,['collect'])),
+loadUnload:pick(d,['load']),transport:pick(d,['transport']),
+expenses:num(pick(d,['expense'])),work:num(pick(d,['work'])),
+khoraki:num(pick(d,['khoraki'])),due:num(pick(d,['due','bokeya'])),
+profit:num(pick(d,['profit'])),_old:pick(d,['due'])!==''}}
 function calc(d){d.profit=d.rent+d.demurage-d.commission-d.depo-d.office-d.expenses-d.work-d.khoraki;d.due=d.rent+d.demurage-d.collection-d.depo-d.office;return d}
 for(let i=0;i<localStorage.length;i++){try{let v=JSON.parse(localStorage.getItem(localStorage.key(i)));
-if(Array.isArray(v)&&v.length>data.length&&v[0]&&(v[0].truck||v[0].truckNo||v[0].rent!==undefined))data=v.map(x=>{let d=fix(x);return d._old?d:calc(d)})}catch(e){}}
+if(Array.isArray(v)&&v.length&&v[0]&&typeof v[0]=='object'){
+let rows=v.map(x=>{let d=fix(x);return d._old?d:calc(d)});
+let score=rows.reduce((s,d)=>s+Object.values(d).filter(x=>x&&x!==0).length,0);
+if(rows.some(d=>d.rent)&&score>best){best=score;data=rows}}}catch(e){}}
 $('date').value=new Date().toISOString().slice(0,10);$('month').value=new Date().toISOString().slice(0,7);
 function get(){let d={};F.forEach(f=>d[f[0]]=f[2]?$(f[0]).value:n(f[0]));return calc(d)}
 function preview(){let d=get();$('dueBox').value=d.due;$('profitBox').value=showP?d.profit:'****'}
 function show(){let m=$('month').value;
-let rows=data.map((d,i)=>[d,i]).filter(x=>x[0].date.startsWith(m));
-if(!rows.length)rows=data.map((d,i)=>[d,i]);
-let t={due:0,profit:0,trip:0,rent:0,coll:0,exp:0};$('list').innerHTML='';
-rows.forEach(([d,i])=>{t.due+=d.due;t.profit+=d.profit;t.trip++;t.rent+=d.rent;t.coll+=d.collection;t.exp+=d.rent-d.profit;
-$('list').innerHTML+='<tr>'+F.map(f=>`<td>${d[f[0]]}</td>`).join('')+`<td><b>${d.due}</b></td><td>${showP?d.profit:'****'}</td><td><button class="paid" onclick="paid(${i})">টাকা পাইছি</button><button class="del" onclick="del(${i})">X</button></td></tr>`});
-tDue.textContent=t.due;tTrip.textContent=t.trip;tRent.textContent=t.rent;tCollection.textContent=t.coll;tExpense.textContent=t.exp;tProfit.textContent=showP?t.profit:'****';
-if(data.length)localStorage.setItem('amarHisab',JSON.stringify(data));preview()}
-function paid(i){let a=+prompt('কত টাকা পাইছো?');if(a){data[i].collection+=a;data[i].due-=a;show()}}
-function save(){if(!$('truck').value)return alert('ট্রাক নং লিখো');data.unshift(get());show();alert('সেভ হইছে')}
-function del(i){if(confirm('মুছবা?')){data.splice(i,1);show()}}
-function seeProfit(){if(prompt('পাসওয়ার্ড দাও')=='1234'){showP=true;show()}else alert('পাসওয়ার্ড ভুল')}
-show();
-</script></body></html>
+let rows=data.map((d,i)=>[d,i]).filter
