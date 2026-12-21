@@ -26,7 +26,7 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 .total{background:#fff59d;font-weight:bold;color:#b00020}
 </style>
 </head>
-<body>
+<body oninput="calc()">
 <header>
 <div class="truck">🚛</div>
 <h1>HANIF LOGISTIC SERVICE</h1>
@@ -34,7 +34,7 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 </header>
 <div class="card">
 <div class="grid">
-<label>Date<input type="date" id="date"></label>
+<label>Date<input type="date" id="fdate"></label>
 <label>Truck No.<input id="truck"></label>
 <label>Rent<input type="number" id="rent" value="0"></label>
 <label>Commission<input type="number" id="commission" value="0"></label>
@@ -56,16 +56,45 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 </div>
 <div class="wrap"><table>
 <thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Advance Depo.</th><th>Advance Office</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Profit</th><th></th></tr></thead>
-<tbody id="list"></tbody>
+<tbody id="tbody"></tbody>
 </table></div>
 <script>
-let entries=JSON.parse(localStorage.getItem('hanif3')||'[]');
-let unlocked=false;
-const ids=['date','truck','rent','commission','advDepo','advOffice','demurage','collection','point','transport','expenses','vehicleWork','khoraki'];
-function n(id){return Number(document.getElementById(id).value)||0}
+var unlocked=false;
+var entries=[];
+try{entries=JSON.parse(localStorage.getItem('hanif4')||'[]')}catch(e){entries=[]}
+function g(id){return document.getElementById(id)}
+function n(id){return Number(g(id).value)||0}
 function calc(){
- let due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('advOffice')-n('collection');
- let profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
- document.getElementById('due').value=due;
- document.getElementById('profit').value=unlocked?profit:'****';
- return{due,profit};
+ var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('advOffice')-n('collection');
+ var profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
+ g('due').value=due;
+ g('profit').value=unlocked?profit:'****';
+ return {due:due,profit:profit};
+}
+function showProfit(){
+ var p=prompt('Password dao');
+ if(p=='1234'){unlocked=true;calc();render()}else{alert('Password bhul')}
+}
+function saveEntry(){
+ var c=calc();
+ var e={fdate:g('fdate').value,truck:g('truck').value,rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),advOffice:n('advOffice'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit};
+ entries.unshift(e);
+ localStorage.setItem('hanif4',JSON.stringify(entries));
+ render();alert('সেভ হইছে');
+}
+function del(i){entries.splice(i,1);localStorage.setItem('hanif4',JSON.stringify(entries));render()}
+function render(){
+ var h='',t={rent:0,commission:0,advDepo:0,advOffice:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,profit:0};
+ for(var i=0;i<entries.length;i++){
+  var e=entries[i];
+  for(var k in t){t[k]+=Number(e[k])||0}
+  h+='<tr><td>'+e.fdate+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+e.advDepo+'</td><td>'+e.advOffice+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td>'+(unlocked?e.profit:'****')+'</td><td><button onclick="del('+i+')" style="background:red;padding:6px;margin:0;width:auto">X</button></td></tr>';
+ }
+ h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.advOffice+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+(unlocked?t.profit:'****')+'</td><td></td></tr>';
+ g('tbody').innerHTML=h;
+}
+g('fdate').value=new Date().toISOString().slice(0,10);
+calc();render();
+</script>
+</body>
+</html>
