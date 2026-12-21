@@ -32,7 +32,6 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 <h1>HANIF LOGISTIC SERVICE</h1>
 <p>TRUCK • TRANSPORT • SERVICE</p>
 </header>
-
 <div class="card">
 <div class="grid">
 <label>Date<input type="date" id="date"></label>
@@ -55,12 +54,10 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 <button class="save" onclick="saveEntry()">সেভ করো</button>
 <button class="lock" onclick="showProfit()">🔓 Profit দেখো</button>
 </div>
-
 <div class="wrap"><table>
 <thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Advance Depo.</th><th>Advance Office</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Profit</th><th></th></tr></thead>
 <tbody id="list"></tbody>
 </table></div>
-
 <script>
 let entries=JSON.parse(localStorage.getItem('hanif3')||'[]');
 let unlocked=false;
@@ -72,119 +69,3 @@ function calc(){
  document.getElementById('due').value=due;
  document.getElementById('profit').value=unlocked?profit:'****';
  return{due,profit};
-}
-document.querySelectorAll('input').forEach(i=>i.addEventListener('input',calc));
-date.value=new Date().toISOString().slice(0,10);
-function showProfit(){
- let p=prompt('Password dao');
- if(p=='1234'){unlocked=true;calc();show()}else alert('Password bhul');
-}
-function saveEntry(){
- let c=calc(),e={due:c.due,profit:c.profit};
- ids.forEach(id=>e[id]=document.getElementById(id).value);
- entries.unshift(e);localStorage.setItem('hanif3',JSON.stringify(entries));show();alert('সেভ হইছে');
-}
-function del(i){entries.splice(i,1);localStorage.setItem('hanif3',JSON.stringify(entries));show()}
-function show(){
- let t={rent:0,commission:0,advDepo:0,advOffice:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,profit:0},h='';
- entries.forEach((e,i)=>{
-  Object.keys(t).forEach(k=>t[k]+=Number(e[k])||0);
-  h+='<tr><td>'+e.date+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+e.advDepo+'</td><td>'+e.advOffice+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td>'+(unlocked?e.profit:'****')+'</td><td><button onclick="del('+i+')" style="background:red;padding:6px;margin:0;width:auto">X</button></td></tr>';
- });
- h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.advOffice+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+(unlocked?t.profit:'****')+'</td><td></td></tr>';
- list.innerHTML=h;
-}
-calc();show();
-</script>
-</body>
-</html> html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Amar Hisab</title>
-<style>
-body{font-family:sans-serif;background:#f5f7fa;margin:0;padding:16px}
-h1{color:#0b5cad}
-.card{background:#fff;padding:16px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px #0001}
-label{display:block;margin-top:12px;font-weight:bold}
-input,select{width:100%;padding:12px;margin-top:6px;border:1px solid #ccc;border-radius:8px;box-sizing:border-box;font-size:16px}
-button{width:100%;padding:14px;margin-top:16px;background:#0b5cad;color:#fff;border:0;border-radius:8px;font-size:16px}
-.entry{border-bottom:1px solid #eee;padding:10px 0}
-.del{background:#d9534f;width:auto;padding:6px 12px;margin-top:6px}
-</style>
-</head>
-<body>
-<h1>Amar Hisab</h1>
-
-<div class="card">
-<h2>Summary</h2>
-<p>মোট আয়: <b id="income">0</b> টাকা</p>
-<p>মোট খরচ: <b id="expense">0</b> টাকা</p>
-<p>বাকি: <b id="balance">0</b> টাকা</p>
-</div>
-
-<div class="card">
-<h2>New Entry</h2>
-<label>তারিখ</label>
-<input type="date" id="date">
-<label>গাড়ির নম্বর</label>
-<input type="text" id="vehicle" placeholder="যেমন: ঢাকা মেট্রো-ট ১২-৩৪৫৬">
-<label>কোথা থেকে কোথায়</label>
-<input type="text" id="route" placeholder="যেমন: চট্টগ্রাম থেকে ঢাকা">
-<label>ধরন</label>
-<select id="type">
-<option value="income">আয়</option>
-<option value="expense">খরচ</option>
-</select>
-<label>টাকার পরিমাণ</label>
-<input type="number" id="amount" placeholder="টাকা লিখো">
-<label>বিবরণ</label>
-<input type="text" id="note" placeholder="যেমন: ভাড়া / তেল / টোল">
-<button onclick="saveEntry()">Save Entry</button>
-</div>
-
-<div class="card">
-<h2>সব হিসাব</h2>
-<div id="list"></div>
-</div>
-
-<script>
-let entries=JSON.parse(localStorage.getItem('hisab')||'[]');
-document.getElementById('date').value=new Date().toISOString().slice(0,10);
-function saveEntry(){
-  let e={
-    date:document.getElementById('date').value,
-    vehicle:document.getElementById('vehicle').value,
-    route:document.getElementById('route').value,
-    type:document.getElementById('type').value,
-    amount:Number(document.getElementById('amount').value),
-    note:document.getElementById('note').value
-  };
-  if(!e.amount){alert('টাকার পরিমাণ লিখো');return;}
-  entries.unshift(e);
-  localStorage.setItem('hisab',JSON.stringify(entries));
-  document.getElementById('amount').value='';
-  document.getElementById('note').value='';
-  show();
-}
-function del(i){
-  entries.splice(i,1);
-  localStorage.setItem('hisab',JSON.stringify(entries));
-  show();
-}
-function show(){
-  let inc=0,exp=0,html='';
-  entries.forEach((e,i)=>{
-    if(e.type=='income')inc+=e.amount;else exp+=e.amount;
-    html+='<div class="entry"><b>'+e.date+'</b> | '+e.vehicle+'<br>'+e.route+'<br>'+e.note+' - <b>'+(e.type=='income'?'আয়':'খরচ')+' '+e.amount+' টাকা</b><br><button class="del" onclick="del('+i+')">মুছো</button></div>';
-  });
-  document.getElementById('income').innerText=inc;
-  document.getElementById('expense').innerText=exp;
-  document.getElementById('balance').innerText=inc-exp;
-  document.getElementById('list').innerHTML=html||'এখনো কোনো হিসাব নাই';
-}
-show();
-</script>
-</body>
-</html>
