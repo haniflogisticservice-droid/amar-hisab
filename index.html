@@ -65,7 +65,7 @@ try{entries=JSON.parse(localStorage.getItem('hanif4')||'[]')}catch(e){entries=[]
 function g(id){return document.getElementById(id)}
 function n(id){return Number(g(id).value)||0}
 function calc(){
- var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('advOffice')-n('collection');
+ var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('collection');
  var profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
  g('due').value=due;
  g('profit').value=unlocked?profit:'****';
