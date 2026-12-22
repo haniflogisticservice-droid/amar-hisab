@@ -127,7 +127,7 @@ best=v.length;bestKey=key;data=v.map(fix);
 }
 }catch(e){}
 }
-bestKey=window.bestKey||'amarHisabData';
+bestKey=window.bestKey||'amarHisabData';try{let h=JSON.parse(localStorage.getItem('hanif4'));if(Array.isArray(h)&&h.length){data=h.map(fix);bestKey='hanif4';}}catch(e){}
 data=data.map(d=>calc(d));
 $('debug').innerHTML=debugText||'Kono save hisab pawa jay nai';
 let months=data.map(d=>d.date.slice(0,7)).filter(Boolean).sort();
