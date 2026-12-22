@@ -122,3 +122,46 @@ for(let i=0;i<localStorage.length;i++){
  try{
   let v=JSON.parse(localStorage.getItem(key));
   if(Array.isArray(v)&&v.length&&v[0]
+&&typeof v[0]=='object'&&v.length>best){
+best=v.length;bestKey=key;data=v.map(fix);
+}
+}catch(e){}
+}
+let bestKey=window.bestKey||'amarHisabData';
+data=data.map(d=>calc(d));
+$('debug').innerHTML=debugText||'Kono save hisab pawa jay nai';
+let months=data.map(d=>d.date.slice(0,7)).filter(Boolean).sort();
+$('month').value=months[months.length-1]||new Date().toISOString().slice(0,7);
+$('date').value=new Date().toISOString().slice(0,10);
+function store(){
+localStorage.setItem(bestKey,JSON.stringify(data));
+localStorage.setItem('amarHisabData',JSON.stringify(data));
+}
+function show(){
+let m=$('month').value,rows='',due=0,profit=0,exp=0,col=0,rent=0,trip=0;
+data.forEach((d,i)=>{
+if(m&&d.date.slice(0,7)!=m)return;
+due+=d.due;profit+=d.profit;exp+=d.expenses+d.work+d.khoraki;
+col+=d.collection;rent+=d.rent;trip++;
+rows+='<tr><td>'+d.date+'</td><td>'+d.truck+'</td><td>'+d.rent+'</td><td>'+d.commission+'</td><td>'+d.depo+'</td><td>'+d.office+'</td><td>'+d.demurage+'</td><td>'+d.collection+'</td><td>'+d.loadUnload+'</td><td>'+d.transport+'</td><td>'+d.expenses+'</td><td>'+d.work+'</td><td>'+d.khoraki+'</td><td>'+d.due+'</td><td>'+(showP?d.profit:'****')+'</td><td><button class="paid" onclick="paid('+i+')">Paid</button><button class="del" onclick="del('+i+')">×</button></td></tr>';
+});
+$('list').innerHTML=rows;
+$('tDue').textContent=due;$('tProfit').textContent=showP?profit:'****';
+$('tExpense').textContent=exp;$('tCollection').textContent=col;
+$('tRent').textContent=rent;$('tTrip').textContent=trip;
+}
+function preview(){
+let d=calc({rent:n('rent'),commission:n('commission'),depo:n('depo'),office:n('office'),demurage:n('demurage'),collection:n('collection'),expenses:n('expenses'),work:n('work'),khoraki:n('khoraki')});
+$('dueBox').value=d.due;$('profitBox').value=showP?d.profit:'****';
+}
+function save(){
+let d=calc({date:$('date').value,truck:$('truck').value,rent:n('rent'),commission:n('commission'),depo:n('depo'),office:n('office'),demurage:n('demurage'),collection:n('collection'),loadUnload:$('loadUnload').value,transport:$('transport').value,expenses:n('expenses'),work:n('work'),khoraki:n('khoraki')});
+data.push(d);store();
+$('month').value=d.date.slice(0,7);show();
+alert('Save hoise');
+}
+function paid(i){data[i].collection+=data[i].due;calc(data[i]);store();show();}
+function del(i){if(confirm('Muche felba?')){data.splice(i,1);store();show();}}
+function seeProfit(){showP=!showP;show();preview();}
+show();preview();
+</script></body></html>
