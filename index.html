@@ -150,5 +150,46 @@ g('fdate').value=new Date().toISOString().slice(0,10);
 g('month').value=new Date().toISOString().slice(0,7);
 calc();render();
 </script>
+ <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAsmEKo-f6PL10yO7gVDtkKx3TLdHfxwD4",
+  authDomain: "amar-hisab-ebbea.firebaseapp.com",
+  projectId: "amar-hisab-ebbea",
+  storageBucket: "amar-hisab-ebbea.firebasestorage.app",
+  messagingSenderId: "487765528976",
+  appId: "1:487765528976:web:f00785b91a0c8eb10de315"
+});
+const syncDoc = firebase.firestore().collection("sync").doc("amar-hisab");
+let applying = false, timer = null;
+function pushData(){
+  if(applying) return;
+  clearTimeout(timer);
+  timer = setTimeout(()=>{
+    const data = {};
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      data[k] = localStorage.getItem(k);
+    }
+    syncDoc.set({data:data, time:Date.now()});
+  }, 800);
+}
+const oldSet = localStorage.setItem.bind(localStorage);
+const oldRemove = localStorage.removeItem.bind(localStorage);
+localStorage.setItem = function(k,v){ oldSet(k,v); pushData(); };
+localStorage.removeItem = function(k){ oldRemove(k); pushData(); };
+syncDoc.onSnapshot(snap=>{
+  if(!snap.exists || snap.metadata.hasPendingWrites) return;
+  const remote = snap.data();
+  const localTime = Number(localStorage.getItem("__syncTime") || 0);
+  if(remote.time > localTime){
+    applying = true;
+    Object.keys(remote.data || {}).forEach(k=>oldSet(k, remote.data[k]));
+    oldSet("__syncTime", String(remote.time));
+    location.reload();
+  }
+});
+</script>
 </body>
 </html>
