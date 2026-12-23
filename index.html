@@ -95,7 +95,9 @@ td small{color:#0b6b2f;font-weight:bold}
 <tbody id="tbody"></tbody></table></div>
 <footer>🚛 HANIF LOGISTIC SERVICE<p>TRUCK • TRANSPORT • SERVICE</p></footer>
 <script>
-var role=sessionStorage.getItem('hanifRole')||'',unlocked=false,editIndex=-1,entries=[];
+var role=sessionStorage.getItem('hanifRole')||'';
+var userName=sessionStorage.getItem('hanifName')||'';
+var unlocked=false,editIndex=-1,entries=[];
 try{entries=JSON.parse(localStorage.getItem('hanif4')||'[]')}catch(e){}
 function g(id){return document.getElementById(id)}
 function n(id){return Number(g(id).value)||0}
@@ -103,14 +105,18 @@ function isAdmin(){return role=='admin'}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function fmtDate(d){var p=String(d||'').split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:d}
 function doLogin(){var p=g('loginPass').value;
- if(p=='1234')role='admin';else if(p=='5555')role='staff';
+ if(p=='5491'){role='admin';userName='Admin'}
+ else if(p=='3333'){role='staff';userName='Md Rashed'}
+ else if(p=='4444'){role='staff';userName='Md Jony'}
+ else if(p=='5555'){role='staff';userName='Md Maruf'}
  else{alert('Password bhul');return}
- sessionStorage.setItem('hanifRole',role);applyRole()}
-function logout(){sessionStorage.removeItem('hanifRole');location.reload()}
+ sessionStorage.setItem('hanifRole',role);
+ sessionStorage.setItem('hanifName',userName);applyRole()}
+function logout(){sessionStorage.removeItem('hanifRole');sessionStorage.removeItem('hanifName');location.reload()}
 function applyRole(){
  if(!role){g('login').style.display='flex';return}
  g('login').style.display='none';
- g('roleText').innerText=isAdmin()?'ADMIN':'STAFF';
+ g('roleText').innerText=userName+' • '+(isAdmin()?'ADMIN':'STAFF');
  var s=isAdmin()?'':'none';
  g('profitBox').style.display=s;g('profitBtn').style.display=s;
  g('profitLabel').style.display=s;g('profitHead').style.display=s;
@@ -133,7 +139,7 @@ function saveEntry(){
  var c=calc(),count=0;
  for(var j=list.length-1;j>=0;j--){
   var old=editIndex>=0?(entries[editIndex].paidDate||''):'';
-  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old};
+  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,entryBy:userName};
   if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
   else entries.unshift(e);
   count++}
@@ -154,7 +160,7 @@ function paid(i){var due=Number(entries[i].due)||0;
  if(!due){alert('Ei trip er due agei 0');return}
  if(!confirm('Paid koira dimu? Due '+due+' Collection e uitha jaibo'))return;
  entries[i].collection=(Number(entries[i].collection)||0)+due;
- entries[i].due=0;entries[i].paidDate=today();
+ entries[i].due=0;entries[i].paidDate=today();entries[i].paidBy=userName;
  store();render();alert('Paid হইছে, tarikh '+fmtDate(entries[i].paidDate))}
 function del(i){if(!isAdmin())return;
  if(!confirm('Ei hisab delete koira dimu?'))return;
