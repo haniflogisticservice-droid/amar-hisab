@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse;background:#fff;font-size:13px}
 th{background:#064e2b;color:#fff3a6;padding:10px}
 td{padding:10px;border:1px solid #eee;text-align:center}
 .total{background:#fff59d;font-weight:bold;color:#b00020}
-.small{width:auto;padding:7px 10px;margin:2px;font-size:13px}
+.small{width:auto;padding:7px 10px;margin:2px;font-size:13px;color:#fff}
 </style>
 </head>
 <body oninput="calc()">
@@ -74,21 +74,26 @@ td{padding:10px;border:1px solid #eee;text-align:center}
 <label>Due<input id="due" value="0" readonly></label>
 <label>Profit<input id="profit" value="****" readonly></label>
 </div>
-<button class="save" onclick="saveEntry()">সেভ করো</button>
+<button class="save" id="saveBtn" onclick="saveEntry()">সেভ করো</button>
 </div>
 <div class="wrap"><table>
-<thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Advance Depo.</th><th>Advance Office</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Profit</th><th></th></tr></thead>
+<thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Advance Depo.</th><th>Advance Office</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Profit</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody>
 </table></div>
 <script>
 var unlocked=false;
+var editIndex=-1;
 var entries=[];
 try{entries=JSON.parse(localStorage.getItem('hanif4')||'[]')}catch(e){entries=[]}
-var seed=[{fdate:'2026-12-01',truck:'11-8500',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-01',truck:'11-9168',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-01',truck:'14-5491',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-01',truck:'11-3328',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-21',truck:'14-9168',rent:21000,commission:2000,advDepo:0,advOffice:0,demurage:0,collection:21000,point:'',transport:'',expenses:0,vehicleWork:0,khoraki:0,due:-2000,profit:19000},{fdate:'2026-12-21',truck:'11-3328',rent:20000,commission:2000,advDepo:0,advOffice:0,demurage:0,collection:20000,point:'',transport:'',expenses:0,vehicleWork:0,khoraki:0,due:-2000,profit:18000}];
-seed.forEach(function(s){if(!entries.some(function(x){return x.truck==s.truck&&x.rent==s.rent&&x.fdate==s.fdate}))entries.push(s)});
-localStorage.setItem('hanif4',JSON.stringify(entries));
+if(!localStorage.getItem('hanifSeedDone')){
+ var seed=[{fdate:'2026-12-01',truck:'11-8500',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-01',truck:'11-9168',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-01',truck:'14-5491',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-01',truck:'11-3328',rent:12000,commission:0,advDepo:0,advOffice:0,demurage:0,collection:12000,point:'',transport:'Hossain',expenses:8000,vehicleWork:0,khoraki:0,due:0,profit:4000},{fdate:'2026-12-21',truck:'14-9168',rent:21000,commission:2000,advDepo:0,advOffice:0,demurage:0,collection:21000,point:'',transport:'',expenses:0,vehicleWork:0,khoraki:0,due:-2000,profit:19000},{fdate:'2026-12-21',truck:'11-3328',rent:20000,commission:2000,advDepo:0,advOffice:0,demurage:0,collection:20000,point:'',transport:'',expenses:0,vehicleWork:0,khoraki:0,due:-2000,profit:18000}];
+ if(entries.length==0)entries=seed;
+ localStorage.setItem('hanifSeedDone','1');
+ localStorage.setItem('hanif4',JSON.stringify(entries));
+}
 function g(id){return document.getElementById(id)}
 function n(id){return Number(g(id).value)||0}
+function store(){localStorage.setItem('hanif4',JSON.stringify(entries))}
 function calc(){
  var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('collection');
  var profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
@@ -103,19 +108,42 @@ function showProfit(){
 function saveEntry(){
  var c=calc();
  var e={fdate:g('fdate').value,truck:g('truck').value,rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),advOffice:n('advOffice'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit};
- entries.unshift(e);
- localStorage.setItem('hanif4',JSON.stringify(entries));
- render();alert('সেভ হইছে');
+ if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো';alert('Edit হইছে')}
+ else{entries.unshift(e);alert('সেভ হইছে')}
+ store();render();
+}
+function editEntry(i){
+ var e=entries[i];editIndex=i;
+ g('fdate').value=e.fdate||'';g('truck').value=e.truck||'';
+ g('rent').value=e.rent||0;g('commission').value=e.commission||0;
+ g('advDepo').value=e.advDepo||0;g('advOffice').value=e.advOffice||0;
+ g('demurage').value=e.demurage||0;g('collection').value=e.collection||0;
+ g('point').value=e.point||'';g('transport').value=e.transport||'';
+ g('expenses').value=e.expenses||0;g('vehicleWork').value=e.vehicleWork||0;
+ g('khoraki').value=e.khoraki||0;
+ g('saveBtn').innerText='✏️ Edit সেভ করো';
+ calc();window.scrollTo(0,0);
+ alert('Uporer form e hisab ashse, thik koira Edit save chap dao');
+}
+function paid(i){
+ var due=Number(entries[i].due)||0;
+ if(due<=0){alert('Ei trip e bokeya nai, due '+due);return}
+ if(!confirm('Pura '+due+' taka paid koira dimu?'))return;
+ entries[i].collection=(Number(entries[i].collection)||0)+due;
+ entries[i].due=0;
+ store();render();alert('Paid হইছে, bokeya 0');
 }
 function collect(i){
  var amt=Number(prompt('কত টাকা পাইছো?'))||0;
  if(amt<=0)return;
  entries[i].collection=(Number(entries[i].collection)||0)+amt;
  entries[i].due=(Number(entries[i].due)||0)-amt;
- localStorage.setItem('hanif4',JSON.stringify(entries));
- render();alert('বকেয়া থাইকা বাদ গেছে');
+ store();render();alert('বকেয়া থাইকা বাদ গেছে');
 }
-function del(i){entries.splice(i,1);localStorage.setItem('hanif4',JSON.stringify(entries));render()}
+function del(i){
+ if(!confirm('Ei hisab delete koira dimu?'))return;
+ entries.splice(i,1);store();render();
+}
 function fillList(id,key){
  var seen={},h='';
  for(var i=0;i<entries.length;i++){
@@ -135,7 +163,7 @@ function render(){
   if(m && String(e.fdate).slice(0,7)!=m)continue;
   t.trip++;
   for(var k in t){if(k!='trip')t[k]+=Number(e[k])||0}
-  h+='<tr><td>'+e.fdate+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+e.advDepo+'</td><td>'+e.advOffice+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td><td>'+(unlocked?e.profit:'****')+'</td><td><button class="small" onclick="collect('+i+')" style="background:#00994d">টাকা পাইছি</button><button class="small" onclick="del('+i+')" style="background:red">X</button></td></tr>';
+  h+='<tr><td>'+e.fdate+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+e.advDepo+'</td><td>'+e.advOffice+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td><td>'+(unlocked?e.profit:'****')+'</td><td><button class="small" onclick="editEntry('+i+')" style="background:#1565c0">✏️ Edit</button><button class="small" onclick="paid('+i+')" style="background:#00994d">✅ Paid</button><button class="small" onclick="collect('+i+')" style="background:#ef6c00">টাকা পাইছি</button><button class="small" onclick="del('+i+')" style="background:red">🗑️ Delete</button></td></tr>';
  }
  h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.advOffice+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td><td>'+(unlocked?t.profit:'****')+'</td><td></td></tr>';
  g('tbody').innerHTML=h;
@@ -150,7 +178,7 @@ g('fdate').value=new Date().toISOString().slice(0,10);
 g('month').value=new Date().toISOString().slice(0,7);
 calc();render();
 </script>
- <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 firebase.initializeApp({
