@@ -33,7 +33,7 @@ button{width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-
 .cream{background:#fff3b0;color:#0b4d22}
 .dark{background:#083d1b;color:#fff}
 .wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:#fffdf2;font-size:12px;table-layout:auto}
+table{width:100%;border-collapse:collapse;background:#fffdf2;font-size:12px}
 th{background:#0b6b2f;color:#ffe600;padding:7px 3px;white-space:nowrap}
 td{padding:6px 3px;border:1px solid #e5ddb0;text-align:center;white-space:nowrap}
 td.note{white-space:normal;min-width:70px;text-align:left}
@@ -121,6 +121,10 @@ function truckList(){
  }
  return out;
 }
+function fmtDate(d){
+ var p=String(d||'').split('-');
+ return p.length==3 ? p[2]+'-'+p[1]+'-'+p[0] : d;
+}
 function calc(){
  var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('collection');
  var profit=n('rent')+n('demurage')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
@@ -193,7 +197,7 @@ function render(){
   if(m && String(e.fdate).slice(0,7)!=m)continue;
   t.trip++;
   for(var k in t){if(k!='trip')t[k]+=Number(e[k])||0}
-  h+='<tr><td>'+e.fdate+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td><td>'+(unlocked?e.profit:'****')+'</td><td class="note">'+(e.note||'')+'</td><td><button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button><button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button><button class="small" onclick="del('+i+')" style="background:red">Delete</button></td></tr>';
+  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td><td>'+(unlocked?e.profit:'****')+'</td><td class="note">'+(e.note||'')+'</td><td><button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button><button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button><button class="small" onclick="del('+i+')" style="background:red">Delete</button></td></tr>';
  }
  h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td><td>'+(unlocked?t.profit:'****')+'</td><td></td><td></td></tr>';
  g('tbody').innerHTML=h;
