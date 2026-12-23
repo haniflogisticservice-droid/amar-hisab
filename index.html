@@ -16,7 +16,8 @@ footer p{color:#fff;font-size:14px;letter-spacing:3px}
 .card h2{color:#0b4d22;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 label{color:#0b4d22;font-weight:bold}
-input{width:100%;padding:13px;margin-top:6px;background:#fffde7;border:2px solid #d9c400;border-radius:10px;box-sizing:border-box;font-size:16px}
+input,textarea{width:100%;padding:13px;margin-top:6px;background:#fffde7;border:2px solid #d9c400;border-radius:10px;box-sizing:border-box;font-size:18px;font-family:sans-serif}
+textarea{line-height:1.7;border:3px solid #0b6b2f;background:#fff}
 #due{background:#ffe3e3;color:#b00020;font-weight:bold}
 #profit{background:#e3ffe9;font-weight:bold}
 button{width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-size:18px;font-weight:bold;color:#ffe600}
@@ -37,8 +38,6 @@ td{padding:8px 5px;border:1px solid #e5ddb0;text-align:center;white-space:nowrap
 td.note{white-space:normal;min-width:120px;text-align:left}
 .total{background:#ffe600;font-weight:bold;color:#0b4d22}
 .small{width:auto;padding:7px 9px;margin:2px;font-size:12px;color:#fff;display:inline-block;white-space:nowrap}
-.gari{border:3px solid #0b6b2f;border-radius:14px;padding:14px;margin-top:14px;background:#fff}
-.gari h3{margin:0 0 10px;color:#fff;background:#0b6b2f;padding:9px;border-radius:9px}
 </style>
 </head>
 <body oninput="calc()">
@@ -60,39 +59,38 @@ td.note{white-space:normal;min-width:120px;text-align:left}
 <button class="lock" onclick="showProfit()">🔓 Profit দেখো</button>
 </div>
 <div class="card">
-<h2>🚛 একটা গাড়ির হিসাব</h2>
+<h2>🚛 গাড়ির হিসাব</h2>
 <div class="grid">
-<label>Date<input type="date" id="fdate"></label>
-<label>Truck No.<input id="truck" list="truckList" autocomplete="off" placeholder="2টা সংখ্যা লেখো"></label>
-<datalist id="truckList"></datalist>
-<label>Rent<input type="number" id="rent" value="0"></label>
-<label>Commission<input type="number" id="commission" value="0"></label>
-<label>Total Advance<input type="number" id="advDepo" value="0"></label>
-<label>Demurage<input type="number" id="demurage" value="0"></label>
-<label>Collection<input type="number" id="collection" value="0"></label>
+<div>
+<label>Date<input type="date" id="fdate"></label><br><br>
+<label>Rent (1 garir)<input type="number" id="rent" value="0"></label><br><br>
+<label>Commission<input type="number" id="commission" value="0"></label><br><br>
+<label>Total Advance<input type="number" id="advDepo" value="0"></label><br><br>
+<label>Demurage<input type="number" id="demurage" value="0"></label><br><br>
+<label>Collection<input type="number" id="collection" value="0"></label><br><br>
 <label>Load/Unload Point<input id="point" list="pointList" autocomplete="off"></label>
-<datalist id="pointList"></datalist>
+<datalist id="pointList"></datalist><br><br>
 <label>Transport Name<input id="transport" list="transportList" autocomplete="off"></label>
 <datalist id="transportList"></datalist>
+</div>
+<div>
+<label>Truck No. (serial diya lekho)</label>
+<textarea id="trucks" rows="9">1. 
+2. 
+3. 
+4. 
+5. 
+6. 
+7. </textarea>
+</div>
 <label>Expenses<input type="number" id="expenses" value="0"></label>
 <label>Vehicle Work<input type="number" id="vehicleWork" value="0"></label>
 <label>Khoraki<input type="number" id="khoraki" value="0"></label>
 <label>Note<input id="note" placeholder="Note lekho"></label>
-<label>Due<input id="due" value="0" readonly></label>
-<label>Profit<input id="profit" value="****" readonly></label>
+<label>Due (1 garir)<input id="due" value="0" readonly></label>
+<label>Profit (1 garir)<input id="profit" value="****" readonly></label>
 </div>
 <button class="save" id="saveBtn" onclick="saveEntry()">সেভ করো</button>
-</div>
-<div class="card">
-<h2>🚛🚛 একদিনে একসাথে ১০ গাড়ি</h2>
-<div class="grid">
-<label>Date<input type="date" id="mdate"></label>
-<label>Load/Unload Point<input id="mpoint" list="pointList" autocomplete="off"></label>
-<label>Transport Name<input id="mtransport" list="transportList" autocomplete="off"></label>
-<label>Shobar Note<input id="mnote" placeholder="Chaile note lekho"></label>
-</div>
-<div id="multiBody"></div>
-<button class="save" onclick="saveMulti()">✅ ১০ গাড়ি একসাথে সেভ করো</button>
 </div>
 <div class="wrap"><table>
 <thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Total Advance</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Profit</th><th>Note</th><th>Action</th></tr></thead>
@@ -113,23 +111,14 @@ if(!localStorage.getItem('hanifSeedDone')){
 function g(id){return document.getElementById(id)}
 function n(id){return Number(g(id).value)||0}
 function store(){localStorage.setItem('hanif4',JSON.stringify(entries))}
-function makeMulti(){
- var h='';
- for(var i=0;i<10;i++){
-  h+='<div class="gari"><h3>🚛 গাড়ি '+(i+1)+'</h3><div class="grid">'
-  +'<label>Truck No<input id="m_truck_'+i+'" list="truckList" placeholder="Truck No"></label>'
-  +'<label>Rent<input type="number" id="m_rent_'+i+'" value="0"></label>'
-  +'<label>Commission<input type="number" id="m_commission_'+i+'" value="0"></label>'
-  +'<label>Total Advance<input type="number" id="m_advDepo_'+i+'" value="0"></label>'
-  +'<label>Demurage<input type="number" id="m_demurage_'+i+'" value="0"></label>'
-  +'<label>Collection<input type="number" id="m_collection_'+i+'" value="0"></label>'
-  +'<label>Expenses<input type="number" id="m_expenses_'+i+'" value="0"></label>'
-  +'<label>Vehicle Work<input type="number" id="m_vehicleWork_'+i+'" value="0"></label>'
-  +'<label>Khoraki<input type="number" id="m_khoraki_'+i+'" value="0"></label>'
-  +'<label>Note<input id="m_note_'+i+'" placeholder="Note"></label>'
-  +'</div></div>';
+function blankTrucks(){g('trucks').value='1. \n2. \n3. \n4. \n5. \n6. \n7. '}
+function truckList(){
+ var lines=g('trucks').value.split('\n'),out=[];
+ for(var i=0;i<lines.length;i++){
+  var v=lines[i].replace(/^\s*\d+\s*[\.\)\-:]\s*/,'').trim();
+  if(v)out.push(v);
  }
- g('multiBody').innerHTML=h;
+ return out;
 }
 function calc(){
  var due=n('rent')+n('demurage')-n('commission')-n('advDepo')-n('collection');
@@ -143,41 +132,27 @@ function showProfit(){
  if(p=='1234'){unlocked=true;calc();render()}else{alert('Password bhul')}
 }
 function saveEntry(){
- var c=calc();
- var e={fdate:g('fdate').value,truck:g('truck').value,rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value};
- if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো';alert('Edit হইছে')}
- else{entries.unshift(e);alert('সেভ হইছে')}
- store();
- g('month').value=String(e.fdate).slice(0,7);
- render();
-}
-function saveMulti(){
- var count=0;
- for(var i=9;i>=0;i--){
-  var truck=g('m_truck_'+i).value.trim();
-  var rent=Number(g('m_rent_'+i).value)||0;
-  if(!truck && rent==0)continue;
-  var commission=Number(g('m_commission_'+i).value)||0;
-  var advDepo=Number(g('m_advDepo_'+i).value)||0;
-  var demurage=Number(g('m_demurage_'+i).value)||0;
-  var collection=Number(g('m_collection_'+i).value)||0;
-  var expenses=Number(g('m_expenses_'+i).value)||0;
-  var vehicleWork=Number(g('m_vehicleWork_'+i).value)||0;
-  var khoraki=Number(g('m_khoraki_'+i).value)||0;
-  var note=g('m_note_'+i).value || g('mnote').value;
-  entries.unshift({fdate:g('mdate').value,truck:truck,rent:rent,commission:commission,advDepo:advDepo,demurage:demurage,collection:collection,point:g('mpoint').value,transport:g('mtransport').value,expenses:expenses,vehicleWork:vehicleWork,khoraki:khoraki,due:rent+demurage-commission-advDepo-collection,profit:rent+demurage-commission-expenses-vehicleWork-khoraki,note:note});
+ var list=truckList();
+ if(list.length==0){alert('Age truck number lekho');return}
+ if(editIndex>=0)list=[list[0]];
+ var c=calc(),count=0;
+ for(var j=list.length-1;j>=0;j--){
+  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value};
+  if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
+  else entries.unshift(e);
   count++;
  }
- if(count==0){alert('Age gari ar vara lekho');return}
  store();
- g('month').value=String(g('mdate').value).slice(0,7);
- makeMulti();render();
+ g('month').value=String(g('fdate').value).slice(0,7);
+ blankTrucks();render();
  alert(count+' garir hisab save hoise');
 }
 function editEntry(i){
  var e=entries[i];editIndex=i;
- g('fdate').value=e.fdate||'';g('truck').value=e.truck||'';
- g('rent').value=e.rent||0;g('commission').value=e.commission||0;
+ g('fdate').value=e.fdate||'';
+ g('trucks').value='1. '+(e.truck||'')+'\n2. \n3. \n4. \n5. \n6. \n7. ';
+ g('rent').value=e.rent||0;
+ g('commission').value=e.commission||0;
  g('advDepo').value=e.advDepo||0;
  g('demurage').value=e.demurage||0;g('collection').value=e.collection||0;
  g('point').value=e.point||'';g('transport').value=e.transport||'';
@@ -208,7 +183,6 @@ function fillList(id,key){
  g(id).innerHTML=h;
 }
 function render(){
- fillList('truckList','truck');
  fillList('pointList','point');
  fillList('transportList','transport');
  var m=g('month').value;
@@ -230,9 +204,8 @@ function render(){
  g('sTrip').innerText=t.trip;
 }
 g('fdate').value=new Date().toISOString().slice(0,10);
-g('mdate').value=new Date().toISOString().slice(0,10);
 g('month').value=new Date().toISOString().slice(0,7);
-makeMulti();calc();render();
+calc();render();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
