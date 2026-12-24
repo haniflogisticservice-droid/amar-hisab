@@ -128,8 +128,8 @@ function truckList(){var a=g('trucks').value.split('\n'),o=[];
  for(var i=0;i<a.length;i++){var v=a[i].replace(/^\s*\d+\s*[\.\)\-:]\s*/,'').trim();if(v)o.push(v)}
  return o}
 function calc(){
- var due=n('rent')-n('advDepo')-n('collection');
- var profit=n('rent')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
+ var due=n('rent')+n('demurage')-n('advDepo')-n('collection');
+ var profit=n('rent')+n('demurage')-n('expenses')-n('vehicleWork')-n('khoraki');
  g('due').value=due;g('profit').value=profit;
  return{due:due,profit:profit}}
 function saveEntry(){
@@ -175,22 +175,22 @@ function render(){
  var t={rent:0,commission:0,advDepo:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,profit:0,trip:0};
  for(var i=0;i<entries.length;i++){var e=entries[i];
   if(m&&String(e.fdate).slice(0,7)!=m)continue;
-  e.due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0);
-  e.profit=(Number(e.rent)||0)-(Number(e.commission)||0)-(Number(e.expenses)||0)-(Number(e.vehicleWork)||0)-(Number(e.khoraki)||0);
+  e.due=(Number(e.rent)||0)+(Number(e.demurage)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0);
+  e.profit=(Number(e.rent)||0)+(Number(e.demurage)||0)-(Number(e.expenses)||0)-(Number(e.vehicleWork)||0)-(Number(e.khoraki)||0);
   t.trip++;for(var k in t)if(k!='trip')t[k]+=Number(e[k])||0;
-  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td>';
+  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+(e.commission?'-'+e.commission:0)+'</td><td>'+(e.advDepo||0)+'</td><td>'+(e.demurage?'+'+e.demurage:0)+'</td><td>'+e.collection+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td>';
   if(isAdmin())h+='<td>'+e.profit+'</td>';
   h+='<td class="note">'+(e.note||'')+'</td><td>';
   if(isAdmin())h+='<button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button>';
   h+='<button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button>';
   if(isAdmin())h+='<button class="small" onclick="del('+i+')" style="background:red">Delete</button>';
   h+='</td></tr>'}
- h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td>';
+ h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+(t.commission?'-'+t.commission:0)+'</td><td>'+t.advDepo+'</td><td>'+(t.demurage?'+'+t.demurage:0)+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td>';
  if(isAdmin())h+='<td>'+t.profit+'</td>';
  h+='<td></td><td></td></tr>';
  g('tbody').innerHTML=h;
  g('sDue').innerText=t.due;g('sProfit').innerText=t.profit;
- g('sCost').innerText=t.commission+t.expenses+t.vehicleWork+t.khoraki;
+ g('sCost').innerText=t.expenses+t.vehicleWork+t.khoraki;
  g('sCollection').innerText=t.collection;g('sRent').innerText=t.rent;
  g('sTrip').innerText=t.trip}
 g('fdate').value=today();g('month').value=today().slice(0,7);
@@ -225,7 +225,7 @@ let upTimer;
 function upload(){
  clearTimeout(upTimer);
  upTimer=setTimeout(()=>{
-  let dump={t:Date.now(),data:{}};
+  let dump={t:Date.now(),data:[STRIPPED]
   for(let i=0;i<localStorage.length;i++){
    let k=localStorage.key(i);
    if(k!=="fb_time") dump.data[k]=localStorage.getItem(k);
@@ -234,16 +234,16 @@ function upload(){
   fetch(FB,{method:"PUT",body:JSON.stringify(dump)});
  },800);
 }
-const oldSet=localStorage.setItem.bind(localStorage);
-localStorage.setItem=(k,v)=>{oldSet(k,v); if(k!=="fb_time") upload();};
+const oldSet2=localStorage.setItem.bind(localStorage);
+localStorage.setItem=(k,v)=>{oldSet2(k,v); if(k!=="fb_time") upload();};
 (async()=>{
  try{
   let r=await fetch(FB); let cloud=await r.json();
   let myTime=+localStorage.getItem("fb_time")||0;
   if(!cloud){ upload(); }
   else if(cloud.t>myTime){
-   for(let k in cloud.data) oldSet(k,cloud.data[k]);
-   oldSet("fb_time",cloud.t);
+   for(let k in cloud.data) oldSet2(k,cloud.data[k]);
+   oldSet2("fb_time",cloud.t);
    location.reload();
   }
  }catch(e){}
