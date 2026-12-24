@@ -219,3 +219,34 @@ syncDoc.onSnapshot(snap=>{
   oldSet("__syncTime",String(remote.time));location.reload()}});
 </script>
 </body></html>
+<script>
+const FB="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab_backup.json";
+let upTimer;
+function upload(){
+ clearTimeout(upTimer);
+ upTimer=setTimeout(()=>{
+  let dump={t:Date.now(),data:{}};
+  for(let i=0;i<localStorage.length;i++){
+   let k=localStorage.key(i);
+   if(k!=="fb_time") dump.data[k]=localStorage.getItem(k);
+  }
+  localStorage.setItem("fb_time",dump.t);
+  fetch(FB,{method:"PUT",body:JSON.stringify(dump)});
+ },800);
+}
+const oldSet=localStorage.setItem.bind(localStorage);
+localStorage.setItem=(k,v)=>{oldSet(k,v); if(k!=="fb_time") upload();};
+(async()=>{
+ try{
+  let r=await fetch(FB); let cloud=await r.json();
+  let myTime=+localStorage.getItem("fb_time")||0;
+  if(!cloud){ upload(); }
+  else if(cloud.t>myTime){
+   for(let k in cloud.data) oldSet(k,cloud.data[k]);
+   oldSet("fb_time",cloud.t);
+   location.reload();
+  }
+ }catch(e){}
+})();
+setInterval(upload,15000);
+</script>
