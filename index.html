@@ -1,86 +1,66 @@
-<!DOCTYPE html>
-<html lang="bn"><head>
-<meta charset="UTF-8"><meta name="viewport" content="width=1750">
-<title>HANIF LOGISTIC SERVICE</title>
+<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=1400"><title>HANIF LOGISTIC SERVICE</title>
 <style>
-body{font-family:sans-serif;background:#f7f3e3;margin:0;padding:0 12px 20px}
-header,footer{background:#0b6b2f;color:#ffe600;text-align:center;padding:20px 10px}
-header{margin:0 -12px 16px;border-bottom:8px solid #ffe600}
-footer{margin:16px -12px -20px;border-top:8px solid #ffe600;font-size:24px;font-weight:bold}
-header h1{margin:6px 0;font-size:34px}
-header p,footer p{color:#fff;letter-spacing:3px;font-weight:bold;font-size:14px}
-.truck{font-size:42px}
-#syncStatus{display:inline-block;background:#083d1b;color:#fff;padding:8px 18px;border-radius:20px;font-size:16px;font-weight:bold;margin-top:8px}
-.card{background:#fffdf2;padding:16px;border-radius:16px;border-top:6px solid #0b6b2f;box-shadow:0 2px 10px #0002;margin-bottom:16px}
-.card h2{color:#0b4d22;margin:0 0 12px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.col label{display:block;margin-bottom:14px}
-label{color:#0b4d22;font-weight:bold}
-input,textarea{width:100%;padding:13px;margin-top:6px;background:#fffde7;border:2px solid #d9c400;border-radius:10px;box-sizing:border-box;font-size:18px;font-family:sans-serif}
-textarea{line-height:1.65;border:3px solid #0b6b2f;background:#fff}
-#due{background:#ffe3e3;color:#b00020;font-weight:bold}
-#profit{background:#e3ffe9;font-weight:bold}
+body{font-family:sans-serif;background:#f7f3e3;margin:0;padding:0 10px 14px}
+header,footer{background:#0b6b2f;color:#ffe600;text-align:center;padding:12px}
+header{margin:0 -10px 10px;border-bottom:6px solid #ffe600}
+footer{margin:10px -10px -14px;border-top:6px solid #ffe600;font-size:20px;font-weight:bold}
+header h1{margin:4px;font-size:28px}header p,footer p{color:#fff;letter-spacing:3px;font-weight:bold;margin:4px;font-size:12px}
+#syncStatus{display:inline-block;background:#083d1b;color:#fff;padding:5px 14px;border-radius:20px;font-weight:bold;font-size:13px}
+.card{background:#fffdf2;padding:12px;border-radius:14px;border-top:5px solid #0b6b2f;margin-bottom:10px}
+.card h2{margin:0 0 8px;color:#0b4d22;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.col label{display:block;margin-bottom:8px}
+label{color:#0b4d22;font-weight:bold;font-size:14px}
+input,textarea{width:100%;padding:8px;margin-top:4px;background:#fffde7;border:2px solid #d9c400;border-radius:8px;box-sizing:border-box;font-size:15px}
+textarea{line-height:1.5;border:3px solid #0b6b2f;background:#fff}
+#due{background:#ffe3e3;color:#b00020;font-weight:bold}#profit{background:#e3ffe9;font-weight:bold}
 #totalTaka{background:#ffe600;color:#0b4d22;font-weight:bold}
-button{width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-size:18px;font-weight:bold;color:#ffe600}
-.save{background:#0b6b2f}.logout{background:#b00020;color:#fff}
-.sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
-.box{padding:14px;border-radius:12px;text-align:center;font-weight:bold}
-.box span{display:block;font-size:26px;margin-top:6px}
+button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;font-size:16px;font-weight:bold;color:#ffe600}
+.save{background:#0b6b2f}.logout{background:#b00020;color:#fff;padding:9px}
+.sum{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:8px}
+.box{padding:9px;border-radius:10px;text-align:center;font-weight:bold;font-size:13px}.box span{display:block;font-size:20px}
 .red{background:#ffe3e3;color:#b00020}.green{background:#0b6b2f;color:#ffe600}
-.yellow{background:#ffe600;color:#0b4d22}.cream{background:#fff3b0;color:#0b4d22}
-.dark{background:#083d1b;color:#fff}
-.wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:#fffdf2;font-size:12px}
-th{background:#0b6b2f;color:#ffe600;padding:7px 3px;white-space:nowrap}
-td{padding:6px 3px;border:1px solid #e5ddb0;text-align:center;white-space:nowrap}
-td.note{white-space:normal;min-width:70px;text-align:left}
+.yellow{background:#ffe600;color:#0b4d22}.cream{background:#fff3b0;color:#0b4d22}.dark{background:#083d1b;color:#fff}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fffdf2;font-size:9px}
+th{background:#0b6b2f;color:#ffe600;padding:3px 1px;white-space:nowrap;font-size:8px}
+td{padding:3px 1px;border:1px solid #e5ddb0;text-align:center;white-space:nowrap}
+td.note{white-space:normal;min-width:32px;max-width:42px;text-align:left;font-size:8px}
 td small{color:#0b6b2f;font-weight:bold}
 .total{background:#ffe600;font-weight:bold;color:#0b4d22}
-.small{width:auto;padding:5px 6px;margin:1px;font-size:11px;color:#fff;display:inline-block;border-radius:7px}
+.small{width:auto;padding:3px 4px;margin:1px;font-size:9px;color:#fff;border-radius:6px}
 #login{position:fixed;inset:0;background:#0b6b2f;z-index:99;display:flex;align-items:center;justify-content:center}
 .loginBox{background:#fffdf2;padding:30px;border-radius:20px;width:560px;text-align:center;border-top:8px solid #ffe600}
-.loginBox h1{color:#0b6b2f;font-size:30px}.loginBox input{text-align:center;font-size:28px}
+.loginBox h1{color:#0b6b2f}.loginBox input{text-align:center;font-size:28px}
 .loginBox p{color:#0b4d22;font-weight:bold;line-height:1.7}
-</style></head>
-<body oninput="calc()">
-<div id="login"><div class="loginBox">
-<div class="truck">🚛</div><h1>HANIF LOGISTIC SERVICE</h1>
+</style></head><body oninput="calc()">
+<div id="login"><div class="loginBox"><div style="font-size:42px">🚛</div>
+<h1>HANIF LOGISTIC SERVICE</h1>
 <p>👑 Admin: Md Rassel / Md Shahed<br>🏢 Office: Md Rashed / Md Jony / Md Maruf</p>
 <label>Password dao<input type="password" id="loginPass" inputmode="numeric"></label>
-<button class="save" onclick="doLogin()">Login</button>
-</div></div>
-<header><div class="truck">🚛</div><h1>HANIF LOGISTIC SERVICE</h1>
+<button class="save" onclick="doLogin()">Login</button></div></div>
+<header><h1>🚛 HANIF LOGISTIC SERVICE</h1>
 <p>TRUCK • TRANSPORT • SERVICE</p><p id="roleText"></p>
 <div id="syncStatus">🟡 Sync hocche...</div></header>
-<div class="card">
-<label>কোন মাসের হিসাব দেখবা?<input type="month" id="month" onchange="render()"></label>
+<div class="card"><label>কোন মাসের হিসাব?<input type="month" id="month" onchange="render()"></label>
 <div class="sum">
 <div class="box red">Remaining Due<span id="sDue">0</span></div>
 <div class="box green">Total Collection<span id="sCollection">0</span></div>
 <div class="box yellow">Total Taka<span id="sRent">0</span></div>
 <div class="box dark" id="profitBox">Total Profit<span id="sProfit">0</span></div>
 <div class="box cream">Total Expense<span id="sCost">0</span></div>
-<div class="box green">Total Trip<span id="sTrip">0</span></div>
-</div>
-<button class="logout" onclick="logout()">Logout</button>
-</div>
-<div class="card"><h2>🚛 গাড়ির হিসাব</h2>
-<div class="grid">
-<div class="col">
+<div class="box green">Total Trip<span id="sTrip">0</span></div></div>
+<button class="logout" onclick="logout()">Logout</button></div>
+<div class="card"><h2>🚛 গাড়ির হিসাব</h2><div class="grid"><div class="col">
 <label>Date<input type="date" id="fdate"></label>
-<label>Up (1 garir)<input type="number" id="rent" value="0"></label>
-<label>Down (1 garir)<input type="number" id="down" value="0"></label>
-<label>Local (1 garir)<input type="number" id="local" value="0"></label>
-<label>Demurage (1 garir)<input type="number" id="demurage" value="0"></label>
-<label>Total Taka (1 garir)<input id="totalTaka" value="0" readonly></label>
+<label>Up<input type="number" id="rent" value="0"></label>
+<label>Down<input type="number" id="down" value="0"></label>
+<label>Local<input type="number" id="local" value="0"></label>
+<label>Demurage<input type="number" id="demurage" value="0"></label>
+<label>Total Taka<input id="totalTaka" value="0" readonly></label>
 <label>Commission<input type="number" id="commission" value="0"></label>
 <label>Total Advance<input type="number" id="advDepo" value="0"></label>
-<label>Collection<input type="number" id="collection" value="0"></label>
-<label>Load/Unload Point<input id="point" list="pointList"></label><datalist id="pointList"></datalist>
-<label>Transport Name<input id="transport" list="transportList"></label><datalist id="transportList"></datalist>
-</div>
-<div class="col">
-<label>Truck No. (serial diya lekho)<textarea id="trucks" rows="7">1. 
+</div><div class="col">
+<label>Truck No.<textarea id="trucks" rows="4">1. 
 2. 
 3. 
 4. 
@@ -90,166 +70,84 @@ td small{color:#0b6b2f;font-weight:bold}
 <label>Expenses<input type="number" id="expenses" value="0"></label>
 <label>Vehicle Work<input type="number" id="vehicleWork" value="0"></label>
 <label>Khoraki<input type="number" id="khoraki" value="0"></label>
+<label>Collection<input type="number" id="collection" value="0"></label>
+<label>Load/Unload Point<input id="point" list="pointList"></label><datalist id="pointList"></datalist>
+<label>Transport Name<input id="transport" list="transportList"></label><datalist id="transportList"></datalist>
 <label>Note<input id="note" placeholder="Note lekho"></label>
 </div>
-<label>Due (1 garir)<input id="due" value="0" readonly></label>
-<label id="profitLabel">Profit (1 garir)<input id="profit" value="0" readonly></label>
-</div>
-<button class="save" id="saveBtn" onclick="saveEntry()">সেভ করো</button>
-</div>
-<div class="wrap"><table>
-<thead><tr><th>Date</th><th>Truck No</th><th>Up</th><th>Down</th><th>Local</th><th>Demurage</th><th>Total Taka</th><th>Commission</th><th>Total Advance</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Paid</th><th id="profitHead">Profit</th><th>Note</th><th>Action</th></tr></thead>
+<label>Due<input id="due" value="0" readonly></label>
+<label id="profitLabel">Profit<input id="profit" value="0" readonly></label></div>
+<button class="save" id="saveBtn" onclick="saveEntry()">সেভ করো</button></div>
+<div class="wrap"><table><thead><tr><th>Date</th><th>Truck No</th><th>Up</th><th>Down</th><th>Local</th><th>Dem.</th><th>Total Taka</th><th>Commission</th><th>Total Advance</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Paid</th><th id="profitHead">Profit</th><th>Note</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody></table></div>
 <footer>🚛 HANIF LOGISTIC SERVICE<p>TRUCK • TRANSPORT • SERVICE</p></footer>
 <script>
-var role=sessionStorage.getItem('hanifRole')||'';
-var userName=sessionStorage.getItem('hanifName')||'';
-var editIndex=-1,entries=[];
+var role=sessionStorage.getItem('hanifRole')||'',userName=sessionStorage.getItem('hanifName')||'',editIndex=-1,entries=[];
 try{entries=JSON.parse(localStorage.getItem('hanif4')||'[]')}catch(e){}
-function g(id){return document.getElementById(id)}
-function n(id){return Number(g(id).value)||0}
+function g(i){return document.getElementById(i)}function n(i){return Number(g(i).value)||0}
 function isAdmin(){return role=='admin'}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function fmtDate(d){var p=String(d||'').split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:d}
-function totalOf(e){return (Number(e.rent)||0)+(Number(e.down)||0)+(Number(e.local)||0)+(Number(e.demurage)||0)}
+function fmt(d){var p=String(d||'').split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:d}
+function tot(e){return(+e.rent||0)+(+e.down||0)+(+e.local||0)+(+e.demurage||0)}
 function doLogin(){var p=g('loginPass').value;
- if(p=='5491'){role='admin';userName='Admin: Md Rassel / Md Shahed'}
- else if(p=='3333'){role='staff';userName='Office: Md Rashed'}
- else if(p=='4444'){role='staff';userName='Office: Md Jony'}
- else if(p=='5555'){role='staff';userName='Office: Md Maruf'}
- else{alert('Password bhul');return}
- sessionStorage.setItem('hanifRole',role);
- sessionStorage.setItem('hanifName',userName);applyRole()}
-function logout(){sessionStorage.removeItem('hanifRole');sessionStorage.removeItem('hanifName');location.reload()}
-function applyRole(){
- if(!role){g('login').style.display='flex';return}
- g('login').style.display='none';g('roleText').innerText=userName;
- var s=isAdmin()?'':'none';
- g('profitBox').style.display=s;
- g('profitLabel').style.display=s;g('profitHead').style.display=s;
- calc();render()}
+if(p=='5491'){role='admin';userName='Admin: Md Rassel / Md Shahed'}
+else if(p=='3333'){role='staff';userName='Office: Md Rashed'}
+else if(p=='4444'){role='staff';userName='Office: Md Jony'}
+else if(p=='5555'){role='staff';userName='Office: Md Maruf'}
+else{alert('Password bhul');return}
+sessionStorage.setItem('hanifRole',role);sessionStorage.setItem('hanifName',userName);applyRole()}
+function logout(){sessionStorage.clear();location.reload()}
+function applyRole(){if(!role){g('login').style.display='flex';return}
+g('login').style.display='none';g('roleText').innerText=userName;
+var s=isAdmin()?'':'none';g('profitBox').style.display=s;g('profitLabel').style.display=s;g('profitHead').style.display=s;calc();render()}
 function store(){localStorage.setItem('hanif4',JSON.stringify(entries))}
-function blankTrucks(){g('trucks').value='1. \n2. \n3. \n4. \n5. \n6. \n7. '}
-function truckList(){var a=g('trucks').value.split('\n'),o=[];
- for(var i=0;i<a.length;i++){var v=a[i].replace(/^\s*\d+\s*[\.\)\-:]\s*/,'').trim();if(v)o.push(v)}
- return o}
-function calc(){
- var total=n('rent')+n('down')+n('local')+n('demurage');
- var due=total-n('advDepo')-n('collection');
- var profit=total-n('expenses');
- g('totalTaka').value=total;g('due').value=due;g('profit').value=profit;
- return{total:total,due:due,profit:profit}}
-function saveEntry(){
- var list=truckList();
- if(!list.length){alert('Age truck number lekho');return}
- if(editIndex>=0){if(!isAdmin())return;list=[list[0]]}
- var c=calc(),count=0;
- for(var j=list.length-1;j>=0;j--){
-  var old=editIndex>=0?(entries[editIndex].paidDate||''):'';
-  var oldAdj=editIndex>=0?(Number(entries[editIndex].paidAdjust)||0):0;
-  var oldPaid=editIndex>=0?(Number(entries[editIndex].paidAmount)||0):0;
-  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),down:n('down'),local:n('local'),demurage:n('demurage'),totalTaka:c.total,commission:n('commission'),advDepo:n('advDepo'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,paidAdjust:oldAdj,paidAmount:oldPaid,entryBy:userName};
-  if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
-  else entries.unshift(e);count++}
- store();g('month').value=String(g('fdate').value).slice(0,7);
- blankTrucks();render();alert(count+' garir hisab save hoise')}
-function editEntry(i){if(!isAdmin())return;var e=entries[i];editIndex=i;
- g('fdate').value=e.fdate||'';
- g('trucks').value='1. '+(e.truck||'')+'\n2. \n3. \n4. \n5. \n6. \n7. ';
- g('rent').value=e.rent||0;g('down').value=e.down||0;
- g('local').value=e.local||0;g('demurage').value=e.demurage||0;
- g('commission').value=e.commission||0;g('advDepo').value=e.advDepo||0;
- g('collection').value=e.collection||0;g('point').value=e.point||'';
- g('transport').value=e.transport||'';g('expenses').value=e.expenses||0;
- g('vehicleWork').value=e.vehicleWork||0;g('khoraki').value=e.khoraki||0;
- g('note').value=e.note||'';g('saveBtn').innerText='✏️ Edit সেভ করো';
- calc();window.scrollTo(0,0);
- alert('Uporer form e hisab ashse, thik koira Edit save chap dao')}
-function paid(i){var e=entries[i];
- var due=totalOf(e)-(Number(e.advDepo)||0)-(Number(e.collection)||0)+(Number(e.paidAdjust)||0);
- if(!due){alert('Ei trip er due agei 0');return}
- if(!confirm('Paid koira dimu? '+due+' taka Paid column e chole jaibo'))return;
- e.paidAmount=(Number(e.paidAmount)||0)+due;
- e.paidAdjust=(Number(e.paidAdjust)||0)-due;
- e.due=0;e.paidDate=today();e.paidBy=userName;
- store();render();alert('Paid হইছে '+due+', tarikh '+fmtDate(e.paidDate))}
-function del(i){if(!isAdmin())return;
- if(!confirm('Ei hisab delete koira dimu?'))return;
- entries.splice(i,1);store();render()}
-function fillList(id,key){var seen=new Object(),h='';
- for(var i=0;i<entries.length;i++){var v=entries[i][key];
-  if(v&&!seen[v]){seen[v]=1;h+='<option value="'+v+'">'}}
- g(id).innerHTML=h}
-function render(){
- fillList('pointList','point');fillList('transportList','transport');
- var m=g('month').value,h='';
- var t={rent:0,down:0,local:0,demurage:0,total:0,commission:0,advDepo:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,paid:0,profit:0,trip:0};
- for(var i=0;i<entries.length;i++){var e=entries[i];
-  if(m&&String(e.fdate).slice(0,7)!=m)continue;
-  e.totalTaka=totalOf(e);
-  e.due=e.totalTaka-(Number(e.advDepo)||0)-(Number(e.collection)||0)+(Number(e.paidAdjust)||0);
-  e.profit=e.totalTaka-(Number(e.expenses)||0);
-  var paidAmt=Number(e.paidAmount)||0;
-  if(!paidAmt&&e.paidAdjust)paidAmt=-(Number(e.paidAdjust)||0);
-  t.trip++;t.rent+=Number(e.rent)||0;t.down+=Number(e.down)||0;
-  t.local+=Number(e.local)||0;t.demurage+=Number(e.demurage)||0;
-  t.total+=e.totalTaka;t.commission+=Number(e.commission)||0;
-  t.advDepo+=Number(e.advDepo)||0;t.collection+=Number(e.collection)||0;
-  t.expenses+=Number(e.expenses)||0;t.vehicleWork+=Number(e.vehicleWork)||0;
-  t.khoraki+=Number(e.khoraki)||0;t.profit+=e.profit;t.paid+=paidAmt;
-  if(e.due>0)t.due+=e.due;
-  var dueStyle=e.due<0?'color:#b00020':'';
-  var paidStyle=paidAmt<0?'color:#b00020;font-weight:bold':'color:#0b6b2f;font-weight:bold';
-  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+(e.down||0)+'</td><td>'+(e.local||0)+'</td><td>'+(e.demurage||0)+'</td><td><b>'+e.totalTaka+'</b></td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td style="'+dueStyle+'"><b>'+e.due+'</b></td><td style="'+paidStyle+'">'+(paidAmt?paidAmt:'')+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td>';
-  if(isAdmin())h+='<td>'+e.profit+'</td>';
-  h+='<td class="note">'+(e.note||'')+'</td><td>';
-  if(isAdmin())h+='<button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button>';
-  h+='<button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button>';
-  if(isAdmin())h+='<button class="small" onclick="del('+i+')" style="background:red">Delete</button>';
-  h+='</td></tr>'}
- h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.down+'</td><td>'+t.local+'</td><td>'+t.demurage+'</td><td>'+t.total+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td><td>'+t.paid+'</td>';
- if(isAdmin())h+='<td>'+t.profit+'</td>';
- h+='<td></td><td></td></tr>';
- g('tbody').innerHTML=h;
- g('sDue').innerText=t.due;g('sProfit').innerText=t.profit;
- g('sCost').innerText=t.commission+t.expenses+t.vehicleWork+t.khoraki;
- g('sCollection').innerText=t.collection;g('sRent').innerText=t.total;
- g('sTrip').innerText=t.trip}
-g('fdate').value=today();g('month').value=today().slice(0,7);
-calc();applyRole();
-</script>
-<script>
-const FB="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab_backup.json";
-let upTimer;
-function setSync(txt){document.getElementById("syncStatus").innerText=txt}
-function upload(){
- clearTimeout(upTimer);setSync("🟡 Sync hocche...");
- upTimer=setTimeout(async()=>{
-  let dump=new Object();dump.t=Date.now();dump.data=new Object();
-  for(let i=0;i<localStorage.length;i++){
-   let k=localStorage.key(i);
-   if(k!=="fb_time")dump.data[k]=localStorage.getItem(k);
-  }
-  try{
-   let r=await fetch(FB,{method:"PUT",body:JSON.stringify(dump)});
-   if(!r.ok)throw 0;
-   oldSet("fb_time",dump.t);
-   setSync("🟢 Sync OK "+new Date().toLocaleTimeString());
-  }catch(e){setSync("🔴 Sync hoy nai, net check koro")}
- },800);
-}
+function trucks(){var a=g('trucks').value.split('\n'),o=[];for(var i=0;i<a.length;i++){var v=a[i].replace(/^\s*\d+\s*[\.\)\-:]\s*/,'').trim();if(v)o.push(v)}return o}
+function calc(){var t=n('rent')+n('down')+n('local')+n('demurage'),d=t-n('advDepo')-n('collection'),p=t-n('expenses');
+g('totalTaka').value=t;g('due').value=d;g('profit').value=p;return{t:t,d:d,p:p}}
+function saveEntry(){var list=trucks();if(!list.length){alert('Truck number lekho');return}
+if(editIndex>=0){if(!isAdmin())return;list=[list[0]]}var c=calc(),cnt=0;
+for(var j=list.length-1;j>=0;j--){var o=editIndex>=0?entries[editIndex]:{};
+var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),down:n('down'),local:n('local'),demurage:n('demurage'),totalTaka:c.t,commission:n('commission'),advDepo:n('advDepo'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.d,profit:c.p,note:g('note').value,paidDate:o.paidDate||'',paidAdjust:+o.paidAdjust||0,paidAmount:+o.paidAmount||0,entryBy:userName};
+if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}else entries.unshift(e);cnt++}
+store();g('month').value=g('fdate').value.slice(0,7);g('trucks').value='1. \n2. \n3. \n4. \n5. \n6. \n7. ';render();alert(cnt+' garir hisab save hoise')}
+function editEntry(i){if(!isAdmin())return;var e=entries[i];editIndex=i;g('fdate').value=e.fdate||'';
+g('trucks').value='1. '+(e.truck||'')+'\n2. \n3. \n4. \n5. \n6. \n7. ';
+['rent','down','local','demurage','commission','advDepo','collection','expenses','vehicleWork','khoraki'].forEach(function(k){g(k).value=e[k]||0});
+g('point').value=e.point||'';g('transport').value=e.transport||'';g('note').value=e.note||'';
+g('saveBtn').innerText='✏️ Edit সেভ করো';calc();window.scrollTo(0,0);alert('Form e ashse, thik koira Edit save dao')}
+function paid(i){var e=entries[i],d=tot(e)-(+e.advDepo||0)-(+e.collection||0)+(+e.paidAdjust||0);
+if(!d){alert('Due agei 0');return}if(!confirm('Paid koira dimu? '+d))return;
+e.paidAmount=(+e.paidAmount||0)+d;e.paidAdjust=(+e.paidAdjust||0)-d;e.due=0;e.paidDate=today();e.paidBy=userName;store();render();alert('Paid হইছে '+d)}
+function del(i){if(isAdmin()&&confirm('Delete koira dimu?')){entries.splice(i,1);store();render()}}
+function fill(id,k){var s={},h='';entries.forEach(function(e){if(e[k]&&!s[e[k]]){s[e[k]]=1;h+='<option value="'+e[k]+'">'}});g(id).innerHTML=h}
+function render(){fill('pointList','point');fill('transportList','transport');var m=g('month').value,h='';
+var t={rent:0,down:0,local:0,demurage:0,total:0,commission:0,advDepo:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,paid:0,profit:0,trip:0};
+for(var i=0;i<entries.length;i++){var e=entries[i];if(m&&String(e.fdate).slice(0,7)!=m)continue;
+e.totalTaka=tot(e);e.due=e.totalTaka-(+e.advDepo||0)-(+e.collection||0)+(+e.paidAdjust||0);e.profit=e.totalTaka-(+e.expenses||0);
+var pa=+e.paidAmount||0;if(!pa&&e.paidAdjust)pa=-(+e.paidAdjust||0);t.trip++;
+['rent','down','local','demurage','commission','advDepo','collection','expenses','vehicleWork','khoraki'].forEach(function(k){t[k]+=+e[k]||0});
+t.total+=e.totalTaka;t.profit+=e.profit;t.paid+=pa;if(e.due>0)t.due+=e.due;
+h+='<tr><td>'+fmt(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+(e.down||0)+'</td><td>'+(e.local||0)+'</td><td>'+(e.demurage||0)+'</td><td><b>'+e.totalTaka+'</b></td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td style="'+(e.due<0?'color:#b00020':'')+'"><b>'+e.due+'</b></td><td style="font-weight:bold;color:'+(pa<0?'#b00020':'#0b6b2f')+'">'+(pa||'')+(e.paidDate?'<br><small>'+fmt(e.paidDate)+'</small>':'')+'</td>';
+if(isAdmin())h+='<td>'+e.profit+'</td>';h+='<td class="note">'+(e.note||'')+'</td><td>';
+if(isAdmin())h+='<button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button>';
+h+='<button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button>';
+if(isAdmin())h+='<button class="small" onclick="del('+i+')" style="background:red">Delete</button>';h+='</td></tr>'}
+h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.down+'</td><td>'+t.local+'</td><td>'+t.demurage+'</td><td>'+t.total+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td><td>'+t.paid+'</td>';
+if(isAdmin())h+='<td>'+t.profit+'</td>';h+='<td></td><td></td></tr>';g('tbody').innerHTML=h;
+g('sDue').innerText=t.due;g('sProfit').innerText=t.profit;g('sCost').innerText=t.commission+t.expenses+t.vehicleWork+t.khoraki;
+g('sCollection').innerText=t.collection;g('sRent').innerText=t.total;g('sTrip').innerText=t.trip}
+g('fdate').value=today();g('month').value=today().slice(0,7);calc();applyRole();
+</script><script>
+const FB="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab_backup.json";let upTimer;
+function setSync(x){document.getElementById("syncStatus").innerText=x}
+function upload(){clearTimeout(upTimer);setSync("🟡 Sync hocche...");upTimer=setTimeout(async()=>{
+let dump={t:Date.now(),data:{}};
+for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k!="fb_time")dump.data[k]=localStorage.getItem(k)}
+try{let r=await fetch(FB,{method:"PUT",body:JSON.stringify(dump)});if(!r.ok)throw 0;oldSet("fb_time",dump.t);setSync("🟢 Sync OK "+new Date().toLocaleTimeString())}
+catch(e){setSync("🔴 Sync hoy nai")}},800)}
 const oldSet=localStorage.setItem.bind(localStorage);
-localStorage.setItem=(k,v)=>{oldSet(k,v);if(k!=="fb_time")upload();};
-(async()=>{
- try{
-  let r=await fetch(FB);let cloud=await r.json();
-  let myTime=+localStorage.getItem("fb_time")||0;
-  if(!cloud){upload()}
-  else if(cloud.t>myTime){
-   for(let k in cloud.data)oldSet(k,cloud.data[k]);
-   oldSet("fb_time",cloud.t);location.reload();
-  }else setSync("🟢 Sync OK "+new Date().toLocaleTimeString());
- }catch(e){setSync("🔴 Sync hoy nai, net check koro")}
-})();
-</script>
-</body></html>
+localStorage.setItem=(k,v)=>{oldSet(k,v);if(k!="fb_time")upload()};
+(async()=>{try{let cloud=await(await fetch(FB)).json(),my=+localStorage.getItem("fb_time")||0;
+if(!cloud)upload();else if(cloud.t>my){for(let k in cloud.data)oldSet(k,cloud.data[k]);oldSet("fb_time",cloud.t);location.reload()}
+else setSync("🟢 Sync OK "+new Date().toLocaleTimeString())}catch(e){setSync("🔴 Sync hoy nai")}})();
+</script></body></html>
