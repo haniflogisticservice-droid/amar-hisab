@@ -21,11 +21,11 @@ button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:10px;font-
 .box{padding:9px;border-radius:10px;text-align:center;font-weight:bold;font-size:13px}.box span{display:block;font-size:20px}
 .red{background:#ffe3e3;color:#b00020}.green{background:#0b6b2f;color:#ffe600}
 .yellow{background:#ffe600;color:#0b4d22}.cream{background:#fff3b0;color:#0b4d22}.dark{background:#083d1b;color:#fff}
-.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fffdf2;font-size:9px}
-th{background:#0b6b2f;color:#ffe600;padding:3px 1px;white-space:nowrap;font-size:8px}
-td{padding:3px 1px;border:1px solid #e5ddb0;text-align:center;white-space:nowrap}
-td.note{white-space:normal;min-width:32px;max-width:42px;text-align:left;font-size:8px}
-td small{color:#0b6b2f;font-weight:bold}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;background:#fffdf2;font-size:10px}
+th{background:#0b6b2f;color:#ffe600;padding:4px 2px;white-space:nowrap;font-size:8px}
+td{padding:4px 2px;border:1px solid #e5ddb0;text-align:center;white-space:nowrap;font-weight:bold}
+td.note{white-space:normal;min-width:40px;max-width:55px;text-align:left;font-size:9px;font-weight:normal}
+td small{color:#0b6b2f;font-weight:bold;font-size:8px}
 .total{background:#ffe600;font-weight:bold;color:#0b4d22}
 .small{width:auto;padding:3px 4px;margin:1px;font-size:9px;color:#fff;border-radius:6px}
 #login{position:fixed;inset:0;background:#0b6b2f;z-index:99;display:flex;align-items:center;justify-content:center}
@@ -141,7 +141,7 @@ g('fdate').value=today();g('month').value=today().slice(0,7);calc();applyRole();
 const FB="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab_backup.json";let upTimer;
 function setSync(x){document.getElementById("syncStatus").innerText=x}
 function upload(){clearTimeout(upTimer);setSync("🟡 Sync hocche...");upTimer=setTimeout(async()=>{
-let dump={t:Date.now(),data:[STRIPPED]
+let dump={t:Date.now(),data:{}};
 for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k!="fb_time")dump.data[k]=localStorage.getItem(k)}
 try{let r=await fetch(FB,{method:"PUT",body:JSON.stringify(dump)});if(!r.ok)throw 0;oldSet("fb_time",dump.t);setSync("🟢 Sync OK "+new Date().toLocaleTimeString())}
 catch(e){setSync("🔴 Sync hoy nai")}},800)}
