@@ -10,6 +10,7 @@ footer{margin:16px -12px -20px;border-top:8px solid #ffe600;font-size:24px;font-
 header h1{margin:6px 0;font-size:34px}
 header p,footer p{color:#fff;letter-spacing:3px;font-weight:bold;font-size:14px}
 .truck{font-size:42px}
+#syncStatus{display:inline-block;background:#083d1b;color:#fff;padding:8px 18px;border-radius:20px;font-size:16px;font-weight:bold;margin-top:8px}
 .card{background:#fffdf2;padding:16px;border-radius:16px;border-top:6px solid #0b6b2f;box-shadow:0 2px 10px #0002;margin-bottom:16px}
 .card h2{color:#0b4d22;margin:0 0 12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -20,7 +21,7 @@ textarea{line-height:1.65;border:3px solid #0b6b2f;background:#fff}
 #due{background:#ffe3e3;color:#b00020;font-weight:bold}
 #profit{background:#e3ffe9;font-weight:bold}
 button{width:100%;padding:16px;margin-top:14px;border:0;border-radius:12px;font-size:18px;font-weight:bold;color:#ffe600}
-.save{background:#0b6b2f}.lock{background:#083d1b}.logout{background:#b00020;color:#fff}
+.save{background:#0b6b2f}.logout{background:#b00020;color:#fff}
 .sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px}
 .box{padding:14px;border-radius:12px;text-align:center;font-weight:bold}
 .box span{display:block;font-size:26px;margin-top:6px}
@@ -48,7 +49,8 @@ td small{color:#0b6b2f;font-weight:bold}
 <button class="save" onclick="doLogin()">Login</button>
 </div></div>
 <header><div class="truck">🚛</div><h1>HANIF LOGISTIC SERVICE</h1>
-<p>TRUCK • TRANSPORT • SERVICE</p><p id="roleText"></p></header>
+<p>TRUCK • TRANSPORT • SERVICE</p><p id="roleText"></p>
+<div id="syncStatus">🟡 Sync hocche...</div></header>
 <div class="card">
 <label>কোন মাসের হিসাব দেখবা?<input type="month" id="month" onchange="render()"></label>
 <div class="sum">
@@ -116,8 +118,7 @@ function doLogin(){var p=g('loginPass').value;
 function logout(){sessionStorage.removeItem('hanifRole');sessionStorage.removeItem('hanifName');location.reload()}
 function applyRole(){
  if(!role){g('login').style.display='flex';return}
- g('login').style.display='none';
- g('roleText').innerText=userName;
+ g('login').style.display='none';g('roleText').innerText=userName;
  var s=isAdmin()?'':'none';
  g('profitBox').style.display=s;
  g('profitLabel').style.display=s;g('profitHead').style.display=s;
@@ -128,8 +129,8 @@ function truckList(){var a=g('trucks').value.split('\n'),o=[];
  for(var i=0;i<a.length;i++){var v=a[i].replace(/^\s*\d+\s*[\.\)\-:]\s*/,'').trim();if(v)o.push(v)}
  return o}
 function calc(){
- var due=n('rent')+n('demurage')-n('advDepo')-n('collection');
- var profit=n('rent')+n('demurage')-n('expenses')-n('vehicleWork')-n('khoraki');
+ var due=n('rent')-n('advDepo')-n('collection');
+ var profit=n('rent')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
  g('due').value=due;g('profit').value=profit;
  return{due:due,profit:profit}}
 function saveEntry(){
@@ -141,8 +142,7 @@ function saveEntry(){
   var old=editIndex>=0?(entries[editIndex].paidDate||''):'';
   var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,entryBy:userName};
   if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
-  else entries.unshift(e);
-  count++}
+  else entries.unshift(e);count++}
  store();g('month').value=String(g('fdate').value).slice(0,7);
  blankTrucks();render();alert(count+' garir hisab save hoise')}
 function editEntry(i){if(!isAdmin())return;var e=entries[i];editIndex=i;
@@ -175,78 +175,59 @@ function render(){
  var t={rent:0,commission:0,advDepo:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,profit:0,trip:0};
  for(var i=0;i<entries.length;i++){var e=entries[i];
   if(m&&String(e.fdate).slice(0,7)!=m)continue;
-  e.due=(Number(e.rent)||0)+(Number(e.demurage)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0);
-  e.profit=(Number(e.rent)||0)+(Number(e.demurage)||0)-(Number(e.expenses)||0)-(Number(e.vehicleWork)||0)-(Number(e.khoraki)||0);
+  e.due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0);
+  e.profit=(Number(e.rent)||0)-(Number(e.commission)||0)-(Number(e.expenses)||0)-(Number(e.vehicleWork)||0)-(Number(e.khoraki)||0);
   t.trip++;for(var k in t)if(k!='trip')t[k]+=Number(e[k])||0;
-  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+(e.commission?'-'+e.commission:0)+'</td><td>'+(e.advDepo||0)+'</td><td>'+(e.demurage?'+'+e.demurage:0)+'</td><td>'+e.collection+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td>';
+  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td>';
   if(isAdmin())h+='<td>'+e.profit+'</td>';
   h+='<td class="note">'+(e.note||'')+'</td><td>';
   if(isAdmin())h+='<button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button>';
   h+='<button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button>';
   if(isAdmin())h+='<button class="small" onclick="del('+i+')" style="background:red">Delete</button>';
   h+='</td></tr>'}
- h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+(t.commission?'-'+t.commission:0)+'</td><td>'+t.advDepo+'</td><td>'+(t.demurage?'+'+t.demurage:0)+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td>';
+ h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td>';
  if(isAdmin())h+='<td>'+t.profit+'</td>';
  h+='<td></td><td></td></tr>';
  g('tbody').innerHTML=h;
  g('sDue').innerText=t.due;g('sProfit').innerText=t.profit;
- g('sCost').innerText=t.expenses+t.vehicleWork+t.khoraki;
+ g('sCost').innerText=t.commission+t.expenses+t.vehicleWork+t.khoraki;
  g('sCollection').innerText=t.collection;g('sRent').innerText=t.rent;
  g('sTrip').innerText=t.trip}
 g('fdate').value=today();g('month').value=today().slice(0,7);
 calc();applyRole();
 </script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-firebase.initializeApp({apiKey:"AIzaSyAsmEKo-f6PL10yO7gVDtkKx3TLdHfxwD4",authDomain:"amar-hisab-ebbea.firebaseapp.com",projectId:"amar-hisab-ebbea",storageBucket:"amar-hisab-ebbea.firebasestorage.app",messagingSenderId:"487765528976",appId:"1:487765528976:web:f00785b91a0c8eb10de315"});
-const syncDoc=firebase.firestore().collection("sync").doc("amar-hisab");
-let applying=false,timer=null;
-function pushData(){if(applying)return;clearTimeout(timer);
- timer=setTimeout(()=>{const data={};
-  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);data[k]=localStorage.getItem(k)}
-  syncDoc.set({data:data,[STRIPPED]
-const oldSet=localStorage.setItem.bind(localStorage);
-const oldRemove=localStorage.removeItem.bind(localStorage);
-localStorage.setItem=function(k,v){oldSet(k,v);pushData()};
-localStorage.removeItem=function(k){oldRemove(k);pushData()};
-syncDoc.onSnapshot(snap=>{
- if(!snap.exists||snap.metadata.hasPendingWrites)return;
- const remote=snap.data();
- const localTime=Number(localStorage.getItem("__syncTime")||0);
- if(remote.time>localTime){applying=true;
-  Object.keys(remote.data||{}).forEach(k=>oldSet(k,remote.data[k]));
-  oldSet("__syncTime",String(remote.time));location.reload()}});
-</script>
-</body></html>
 <script>
 const FB="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab_backup.json";
 let upTimer;
+function setSync(txt){document.getElementById("syncStatus").innerText=txt}
 function upload(){
- clearTimeout(upTimer);
- upTimer=setTimeout(()=>{
-  let dump={t:Date.now(),data:[STRIPPED]
+ clearTimeout(upTimer);setSync("🟡 Sync hocche...");
+ upTimer=setTimeout(async()=>{
+  let dump={t:Date.now(),data:{}};
   for(let i=0;i<localStorage.length;i++){
    let k=localStorage.key(i);
-   if(k!=="fb_time") dump.data[k]=localStorage.getItem(k);
+   if(k!=="fb_time")dump.data[k]=localStorage.getItem(k);
   }
-  localStorage.setItem("fb_time",dump.t);
-  fetch(FB,{method:"PUT",body:JSON.stringify(dump)});
+  try{
+   let r=await fetch(FB,{method:"PUT",body:JSON.stringify(dump)});
+   if(!r.ok)throw 0;
+   oldSet("fb_time",dump.t);
+   setSync("🟢 Sync OK "+new Date().toLocaleTimeString());
+  }catch(e){setSync("🔴 Sync hoy nai, net check koro")}
  },800);
 }
-const oldSet2=localStorage.setItem.bind(localStorage);
-localStorage.setItem=(k,v)=>{oldSet2(k,v); if(k!=="fb_time") upload();};
+const oldSet=localStorage.setItem.bind(localStorage);
+localStorage.setItem=(k,v)=>{oldSet(k,v);if(k!=="fb_time")upload();};
 (async()=>{
  try{
-  let r=await fetch(FB); let cloud=await r.json();
+  let r=await fetch(FB);let cloud=await r.json();
   let myTime=+localStorage.getItem("fb_time")||0;
-  if(!cloud){ upload(); }
+  if(!cloud){upload()}
   else if(cloud.t>myTime){
-   for(let k in cloud.data) oldSet2(k,cloud.data[k]);
-   oldSet2("fb_time",cloud.t);
-   location.reload();
-  }
- }catch(e){}
+   for(let k in cloud.data)oldSet(k,cloud.data[k]);
+   oldSet("fb_time",cloud.t);location.reload();
+  }else setSync("🟢 Sync OK "+new Date().toLocaleTimeString());
+ }catch(e){setSync("🔴 Sync hoy nai, net check koro")}
 })();
-setInterval(upload,15000);
 </script>
+</body></html>
