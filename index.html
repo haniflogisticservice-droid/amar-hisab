@@ -167,7 +167,7 @@ function paid(i){var e=entries[i];
 function del(i){if(!isAdmin())return;
  if(!confirm('Ei hisab delete koira dimu?'))return;
  entries.splice(i,1);store();render()}
-function fillList(id,key){var seen={},h='';
+function fillList(id,key){var seen=new Object(),h='';
  for(var i=0;i<entries.length;i++){var v=entries[i][key];
   if(v&&!seen[v]){seen[v]=1;h+='<option value="'+v+'">'}}
  g(id).innerHTML=h}
@@ -205,7 +205,7 @@ function setSync(txt){document.getElementById("syncStatus").innerText=txt}
 function upload(){
  clearTimeout(upTimer);setSync("🟡 Sync hocche...");
  upTimer=setTimeout(async()=>{
-  let dump={t:Date.now(),data:[STRIPPED]
+  let dump=new Object();dump.t=Date.now();dump.data=new Object();
   for(let i=0;i<localStorage.length;i++){
    let k=localStorage.key(i);
    if(k!=="fb_time")dump.data[k]=localStorage.getItem(k);
