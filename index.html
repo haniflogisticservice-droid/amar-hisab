@@ -94,7 +94,7 @@ td small{color:#0b6b2f;font-weight:bold}
 <button class="save" id="saveBtn" onclick="saveEntry()">সেভ করো</button>
 </div>
 <div class="wrap"><table>
-<thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Total Advance</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th id="profitHead">Profit</th><th>Note</th><th>Action</th></tr></thead>
+<thead><tr><th>Date</th><th>Truck No</th><th>Rent</th><th>Commission</th><th>Total Advance</th><th>Demurage</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Paid</th><th id="profitHead">Profit</th><th>Note</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody></table></div>
 <footer>🚛 HANIF LOGISTIC SERVICE<p>TRUCK • TRANSPORT • SERVICE</p></footer>
 <script>
@@ -141,7 +141,8 @@ function saveEntry(){
  for(var j=list.length-1;j>=0;j--){
   var old=editIndex>=0?(entries[editIndex].paidDate||''):'';
   var oldAdj=editIndex>=0?(Number(entries[editIndex].paidAdjust)||0):0;
-  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,paidAdjust:oldAdj,entryBy:userName};
+  var oldPaid=editIndex>=0?(Number(entries[editIndex].paidAmount)||0):0;
+  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,paidAdjust:oldAdj,paidAmount:oldPaid,entryBy:userName};
   if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
   else entries.unshift(e);count++}
  store();g('month').value=String(g('fdate').value).slice(0,7);
@@ -160,10 +161,11 @@ function editEntry(i){if(!isAdmin())return;var e=entries[i];editIndex=i;
 function paid(i){var e=entries[i];
  var due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0)+(Number(e.paidAdjust)||0);
  if(!due){alert('Ei trip er due agei 0');return}
- if(!confirm('Paid koira dimu? Due '+due+' 0 hoiya jaibo, Rent/Collection change hobe na'))return;
+ if(!confirm('Paid koira dimu? '+due+' taka Paid column e chole jaibo'))return;
+ e.paidAmount=(Number(e.paidAmount)||0)+due;
  e.paidAdjust=(Number(e.paidAdjust)||0)-due;
  e.due=0;e.paidDate=today();e.paidBy=userName;
- store();render();alert('Paid হইছে, tarikh '+fmtDate(e.paidDate))}
+ store();render();alert('Paid হইছে '+due+', tarikh '+fmtDate(e.paidDate))}
 function del(i){if(!isAdmin())return;
  if(!confirm('Ei hisab delete koira dimu?'))return;
  entries.splice(i,1);store();render()}
@@ -174,20 +176,30 @@ function fillList(id,key){var seen=new Object(),h='';
 function render(){
  fillList('pointList','point');fillList('transportList','transport');
  var m=g('month').value,h='';
- var t={rent:0,commission:0,advDepo:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,profit:0,trip:0};
+ var t={rent:0,commission:0,advDepo:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,paid:0,profit:0,trip:0};
  for(var i=0;i<entries.length;i++){var e=entries[i];
   if(m&&String(e.fdate).slice(0,7)!=m)continue;
   e.due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0)+(Number(e.paidAdjust)||0);
   e.profit=(Number(e.rent)||0)-(Number(e.expenses)||0);
-  t.trip++;for(var k in t)if(k!='trip')t[k]+=Number(e[k])||0;
-  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td>';
+  var paidAmt=Number(e.paidAmount)||0;
+  if(!paidAmt&&e.paidAdjust)paidAmt=-(Number(e.paidAdjust)||0);
+  t.trip++;
+  t.rent+=Number(e.rent)||0;t.commission+=Number(e.commission)||0;
+  t.advDepo+=Number(e.advDepo)||0;t.demurage+=Number(e.demurage)||0;
+  t.collection+=Number(e.collection)||0;t.expenses+=Number(e.expenses)||0;
+  t.vehicleWork+=Number(e.vehicleWork)||0;t.khoraki+=Number(e.khoraki)||0;
+  t.profit+=e.profit;t.paid+=paidAmt;
+  if(e.due>0)t.due+=e.due;
+  var dueStyle=e.due<0?'color:#b00020':'';
+  var paidStyle=paidAmt<0?'color:#b00020;font-weight:bold':'color:#0b6b2f;font-weight:bold';
+  h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td style="'+dueStyle+'"><b>'+e.due+'</b></td><td style="'+paidStyle+'">'+(paidAmt?paidAmt:'')+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td>';
   if(isAdmin())h+='<td>'+e.profit+'</td>';
   h+='<td class="note">'+(e.note||'')+'</td><td>';
   if(isAdmin())h+='<button class="small" onclick="editEntry('+i+')" style="background:#1565c0">Edit</button>';
   h+='<button class="small" onclick="paid('+i+')" style="background:#0b6b2f">Paid</button>';
   if(isAdmin())h+='<button class="small" onclick="del('+i+')" style="background:red">Delete</button>';
   h+='</td></tr>'}
- h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td>';
+ h+='<tr class="total"><td colspan="2">Total</td><td>'+t.rent+'</td><td>'+t.commission+'</td><td>'+t.advDepo+'</td><td>'+t.demurage+'</td><td>'+t.collection+'</td><td>'+t.expenses+'</td><td>'+t.vehicleWork+'</td><td>'+t.khoraki+'</td><td>'+t.due+'</td><td>'+t.paid+'</td>';
  if(isAdmin())h+='<td>'+t.profit+'</td>';
  h+='<td></td><td></td></tr>';
  g('tbody').innerHTML=h;
