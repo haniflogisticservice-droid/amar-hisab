@@ -59,6 +59,7 @@ td small{color:#0b6b2f;font-weight:bold}
 <label>Total Taka<input id="totalTaka" value="0" readonly></label>
 <label>Commission<input type="number" id="commission" value="0"></label>
 <label>Total Advance<input type="number" id="advDepo" value="0"></label>
+<label>Due<input id="due" value="0" readonly></label>
 </div><div class="col">
 <label>Truck No.<textarea id="trucks" rows="4">1. 
 2. 
@@ -74,9 +75,8 @@ td small{color:#0b6b2f;font-weight:bold}
 <label>Load/Unload Point<input id="point" list="pointList"></label><datalist id="pointList"></datalist>
 <label>Transport Name<input id="transport" list="transportList"></label><datalist id="transportList"></datalist>
 <label>Note<input id="note" placeholder="Note lekho"></label>
-</div>
-<label>Due<input id="due" value="0" readonly></label>
-<label id="profitLabel">Profit<input id="profit" value="0" readonly></label></div>
+<label id="profitLabel">Profit<input id="profit" value="0" readonly></label>
+</div></div>
 <button class="save" id="saveBtn" onclick="saveEntry()">সেভ করো</button></div>
 <div class="wrap"><table><thead><tr><th>Date</th><th>Truck No</th><th>Up</th><th>Down</th><th>Local</th><th>Dem.</th><th>Total Taka</th><th>Commission</th><th>Total Advance</th><th>Collection</th><th>Expenses</th><th>Vehicle Work</th><th>Khoraki</th><th>Due</th><th>Paid</th><th id="profitHead">Profit</th><th>Note</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody></table></div>
@@ -141,7 +141,7 @@ g('fdate').value=today();g('month').value=today().slice(0,7);calc();applyRole();
 const FB="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab_backup.json";let upTimer;
 function setSync(x){document.getElementById("syncStatus").innerText=x}
 function upload(){clearTimeout(upTimer);setSync("🟡 Sync hocche...");upTimer=setTimeout(async()=>{
-let dump={t:Date.now(),data:{}};
+let dump={t:Date.now(),data:[STRIPPED]
 for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k!="fb_time")dump.data[k]=localStorage.getItem(k)}
 try{let r=await fetch(FB,{method:"PUT",body:JSON.stringify(dump)});if(!r.ok)throw 0;oldSet("fb_time",dump.t);setSync("🟢 Sync OK "+new Date().toLocaleTimeString())}
 catch(e){setSync("🔴 Sync hoy nai")}},800)}
