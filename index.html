@@ -130,7 +130,7 @@ function truckList(){var a=g('trucks').value.split('\n'),o=[];
  return o}
 function calc(){
  var due=n('rent')-n('advDepo')-n('collection');
- var profit=n('rent')-n('commission')-n('expenses')-n('vehicleWork')-n('khoraki');
+ var profit=n('rent')-n('expenses');
  g('due').value=due;g('profit').value=profit;
  return{due:due,profit:profit}}
 function saveEntry(){
@@ -140,7 +140,8 @@ function saveEntry(){
  var c=calc(),count=0;
  for(var j=list.length-1;j>=0;j--){
   var old=editIndex>=0?(entries[editIndex].paidDate||''):'';
-  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,entryBy:userName};
+  var oldAdj=editIndex>=0?(Number(entries[editIndex].paidAdjust)||0):0;
+  var e={fdate:g('fdate').value,truck:list[j],rent:n('rent'),commission:n('commission'),advDepo:n('advDepo'),demurage:n('demurage'),collection:n('collection'),point:g('point').value,transport:g('transport').value,expenses:n('expenses'),vehicleWork:n('vehicleWork'),khoraki:n('khoraki'),due:c.due,profit:c.profit,note:g('note').value,paidDate:old,paidAdjust:oldAdj,entryBy:userName};
   if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
   else entries.unshift(e);count++}
  store();g('month').value=String(g('fdate').value).slice(0,7);
@@ -156,12 +157,13 @@ function editEntry(i){if(!isAdmin())return;var e=entries[i];editIndex=i;
  g('note').value=e.note||'';g('saveBtn').innerText='✏️ Edit সেভ করো';
  calc();window.scrollTo(0,0);
  alert('Uporer form e hisab ashse, thik koira Edit save chap dao')}
-function paid(i){var due=Number(entries[i].due)||0;
+function paid(i){var e=entries[i];
+ var due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0)+(Number(e.paidAdjust)||0);
  if(!due){alert('Ei trip er due agei 0');return}
- if(!confirm('Paid koira dimu? Due '+due+' Collection e uitha jaibo'))return;
- entries[i].collection=(Number(entries[i].collection)||0)+due;
- entries[i].due=0;entries[i].paidDate=today();entries[i].paidBy=userName;
- store();render();alert('Paid হইছে, tarikh '+fmtDate(entries[i].paidDate))}
+ if(!confirm('Paid koira dimu? Due '+due+' 0 hoiya jaibo, Rent/Collection change hobe na'))return;
+ e.paidAdjust=(Number(e.paidAdjust)||0)-due;
+ e.due=0;e.paidDate=today();e.paidBy=userName;
+ store();render();alert('Paid হইছে, tarikh '+fmtDate(e.paidDate))}
 function del(i){if(!isAdmin())return;
  if(!confirm('Ei hisab delete koira dimu?'))return;
  entries.splice(i,1);store();render()}
@@ -175,8 +177,8 @@ function render(){
  var t={rent:0,commission:0,advDepo:0,demurage:0,collection:0,expenses:0,vehicleWork:0,khoraki:0,due:0,profit:0,trip:0};
  for(var i=0;i<entries.length;i++){var e=entries[i];
   if(m&&String(e.fdate).slice(0,7)!=m)continue;
-  e.due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0);
-  e.profit=(Number(e.rent)||0)-(Number(e.commission)||0)-(Number(e.expenses)||0)-(Number(e.vehicleWork)||0)-(Number(e.khoraki)||0);
+  e.due=(Number(e.rent)||0)-(Number(e.advDepo)||0)-(Number(e.collection)||0)+(Number(e.paidAdjust)||0);
+  e.profit=(Number(e.rent)||0)-(Number(e.expenses)||0);
   t.trip++;for(var k in t)if(k!='trip')t[k]+=Number(e[k])||0;
   h+='<tr><td>'+fmtDate(e.fdate)+'</td><td>'+e.truck+'</td><td>'+e.rent+'</td><td>'+e.commission+'</td><td>'+(e.advDepo||0)+'</td><td>'+e.demurage+'</td><td>'+e.collection+(e.paidDate?'<br><small>'+fmtDate(e.paidDate)+'</small>':'')+'</td><td>'+e.expenses+'</td><td>'+e.vehicleWork+'</td><td>'+e.khoraki+'</td><td><b>'+e.due+'</b></td>';
   if(isAdmin())h+='<td>'+e.profit+'</td>';
@@ -203,7 +205,7 @@ function setSync(txt){document.getElementById("syncStatus").innerText=txt}
 function upload(){
  clearTimeout(upTimer);setSync("🟡 Sync hocche...");
  upTimer=setTimeout(async()=>{
-  let dump={t:Date.now(),data:{}};
+  let dump={t:Date.now(),data:[STRIPPED]
   for(let i=0;i<localStorage.length;i++){
    let k=localStorage.key(i);
    if(k!=="fb_time")dump.data[k]=localStorage.getItem(k);
